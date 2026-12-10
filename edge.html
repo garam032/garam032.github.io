@@ -1069,7 +1069,7 @@
       <p class="sec-sub">서비스·출발지·도착지와 연락처만 남겨주세요. 거리 기준 요금으로 바로 회신드립니다.</p>
     </div>
 
-    <form class="qcard" id="quoteForm" data-quote data-brand="엣지(EDGE)" data-subject="[엣지] 새 견적 접수" action="https://formsubmit.co/selfcctv@naver.com" method="POST" novalidate>
+    <form class="qcard" id="quoteForm" data-quote data-brand="엣지(EDGE)" data-subject="[엣지] 새 견적 접수" action="https://formsubmit.co/f2d7404d17885eadbacbf9c0624f0dde" method="POST" novalidate>
       <input type="hidden" name="_subject" value="[엣지] 새 견적 접수">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_captcha" value="false">
@@ -1338,8 +1338,8 @@
     result.classList.remove('ok');
     resultTitle.textContent = (mode === 'app') ? '접수 내용 미리보기 (테스트 완료)' : '접수 내용 미리보기';
     resultNote.textContent = (mode === 'app')
-      ? '현재는 피클 앱 미리보기 상태입니다. 무료 웹 호스팅에 올리면 고객이 제출할 때 selfcctv@naver.com으로 바로 메일이 들어옵니다. 지금은 아래 내용을 복사해 문자로 보내 주세요.'
-      : '지금 화면이 피클 앱 안이라면 외부 전송이 막혀 있어 미리보기로 보여드립니다. 무료 웹 호스팅에 올리면 고객이 제출할 때 selfcctv@naver.com으로 바로 메일이 들어옵니다. 웹에서 열었는데 이 화면이 보이면 발송이 지연된 것이니 아래 “메일로 직접 보내기”를 눌러주세요.';
+      ? '현재는 피클 앱 미리보기 상태입니다. 무료 웹 호스팅에 올리면 고객이 제출할 때 담당자 메일로 바로 접수됩니다. 지금은 아래 내용을 복사해 문자로 보내 주세요.'
+      : '지금 화면이 피클 앱 안이라면 외부 전송이 막혀 있어 미리보기로 보여드립니다. 무료 웹 호스팅에 올리면 고객이 제출할 때 담당자 메일로 바로 접수됩니다. 웹에서 열었는데 이 화면이 보이면 발송이 지연된 것이니 아래 “메일로 직접 보내기”를 눌러주세요.';
     resultBody.textContent = lastText;
     resendBtn.hidden = (mode === 'app');
     reveal();
@@ -1422,7 +1422,7 @@
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = '접수 중...';
+      submitBtn.textContent = '접수 중입니다… 잠시만 기다려 주세요';
     }
 
     var settled = false;
@@ -1431,9 +1431,9 @@
       settled = true;
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
       showPreview(list, 'web');
-    }, 6000);
+    }, 25000);
 
-    fetch('https://formsubmit.co/ajax/selfcctv@naver.com', {
+    fetch('https://formsubmit.co/ajax/f2d7404d17885eadbacbf9c0624f0dde', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(jsonOf(list))
