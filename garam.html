@@ -21,6 +21,7 @@
     --shadow: 0 6px 24px rgba(11, 45, 72, 0.08);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
@@ -200,6 +201,43 @@
     background: rgba(255, 255, 255, 0.14);
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  /* Hero photo */
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 26px;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-copy { min-width: 0; }
+  .hero-photo {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 18px 46px rgba(3, 14, 24, 0.45);
+    background: #0F2A40;
+  }
+  .hero-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    object-fit: cover;
+  }
+  .hero-photo figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 22px 12px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #E2E8F0;
+    background: linear-gradient(180deg, rgba(7, 30, 49, 0) 0%, rgba(7, 30, 49, 0.82) 100%);
   }
 
   /* Stats strip */
@@ -671,6 +709,48 @@
   .qbtn[hidden] { display: none; }
   .copy-hint { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 
+  /* ── 입주아파트 공동구매 ───────────────── */
+  #quote-form .cond { grid-column: 1 / -1; }
+  .gb-sec {
+    background: linear-gradient(165deg, var(--navy-deep) 0%, var(--navy) 58%, #144973 100%);
+    color: #fff;
+    border-top: 1px solid #144973;
+  }
+  .gb-kicker { color: #FCD34D; }
+  .gb-sec .sec-title { color: #fff; }
+  .gb-sec .sec-sub { color: #CBD5E1; }
+  .gb-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .gb-card {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 17px 18px;
+  }
+  .gb-card h3 {
+    font-size: 15px;
+    font-weight: 800;
+    color: #F8FAFC;
+    margin-bottom: 7px;
+    letter-spacing: -0.01em;
+  }
+  .gb-card p { font-size: 13px; color: #CBD5E1; }
+  .gb-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+  .gb-tags span {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy);
+    background: #FCD34D;
+    border-radius: 999px;
+    padding: 5px 11px;
+  }
+  .gb-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .gb-note { font-size: 12px; color: #9FB3C8; margin-top: 12px; line-height: 1.6; }
+
   /* Bottom Sticky Bar (Mobile) */
   .bottom-bar {
     position: fixed;
@@ -748,6 +828,8 @@
 
   @media (min-width: 900px) {
     .nav-quote { display: inline; }
+    .hero-inner { grid-template-columns: 1.02fr 1fr; gap: 34px; }
+    .hero-photo img { max-height: 400px; }
   }
   @media (max-width: 899px) {
     .nav-quote { display: none; }
@@ -762,6 +844,7 @@
     .review-grid { grid-template-columns: repeat(3, 1fr); }
     .contact-nums { grid-template-columns: 1fr; max-width: 460px; }
     .qgrid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .gb-grid { grid-template-columns: repeat(3, 1fr); }
     .qcard { padding: 24px; }
     .bottom-bar { display: none; }
   }
@@ -780,6 +863,7 @@
     </a>
     <nav class="header-nav">
       <a href="#services">서비스·단가</a>
+      <a href="#group-buy">입주 공동구매</a>
       <a href="#why">가람테크 강점</a>
       <a href="#reviews">시공 후기</a>
       <a href="#faq">자주 묻는 질문</a>
@@ -790,22 +874,29 @@
 </header>
 
 <section class="hero">
-  <div class="container">
-    <div class="hero-badge">전기공사업 면허 (제 서울-05465호) · 100% 파손 보험 가입</div>
-    <h1>선 하나 보이지 않는 깔끔함,<br><span>벽걸이TV·CCTV</span> 시공의 표준</h1>
-    <p class="hero-desc">
-      무타공 벽걸이TV부터 숨김 선정리, CCTV 설치·수리, 콘센트 증설, LED 벽시계 매립까지.
-      투명한 정찰제 단가로 꼼꼼하게 시공합니다.
-    </p>
-    <div class="hero-pills">
-      <div class="hero-pill">타공 벽걸이TV <strong>9만원~</strong></div>
-      <div class="hero-pill">무타공 벽걸이TV <strong>19만원~</strong></div>
-      <div class="hero-pill">CCTV 2대 패키지 <strong>39.9만원~</strong></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <div class="hero-badge">전기공사업 면허 (제 서울-05465호) · 100% 파손 보험 가입</div>
+      <h1>선 하나 보이지 않는 깔끔함,<br><span>벽걸이TV·CCTV</span> 시공의 표준</h1>
+      <p class="hero-desc">
+        무타공 벽걸이TV부터 숨김 선정리, CCTV 설치·수리, 콘센트 증설, LED 벽시계 매립,
+        그리고 이사갈 때 벽걸이TV 이전설치까지. 투명한 정찰제 단가로 꼼꼼하게 시공합니다.
+      </p>
+      <div class="hero-pills">
+        <div class="hero-pill">타공 벽걸이TV <strong>9만원~</strong></div>
+        <div class="hero-pill">무타공 벽걸이TV <strong>19만원~</strong></div>
+        <div class="hero-pill">TV 이전설치 <strong>15만원~</strong></div>
+        <div class="hero-pill">CCTV 2대 패키지 <strong>39.9만원~</strong></div>
+      </div>
+      <div class="hero-actions">
+        <a href="tel:010-3408-8300" class="btn btn-primary">📞 010-3408-8300 바로 상담</a>
+        <a href="#quote-form" class="btn btn-ghost">📝 10초 견적 접수</a>
+      </div>
     </div>
-    <div class="hero-actions">
-      <a href="tel:010-3408-8300" class="btn btn-primary">📞 010-3408-8300 바로 상담</a>
-      <a href="#quote-form" class="btn btn-ghost">📝 10초 견적 접수</a>
-    </div>
+    <figure class="hero-photo">
+      <img src="garam-hero.jpg" alt="무타공 벽걸이TV와 숨김 선정리, LED 벽시계·간접조명을 시공한 거실 예시" width="1536" height="1024" loading="eager" decoding="async">
+      <figcaption>시공 예시 · 무타공 벽걸이TV + 숨김 선정리 + LED 벽시계</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -840,6 +931,7 @@
 
     <div class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="tv">📺 벽걸이TV · 선정리</button>
+      <button class="tab-btn" data-tab="move">🚚 TV 이전설치</button>
       <button class="tab-btn" data-tab="cctv">📷 CCTV 설치 · 수리</button>
       <button class="tab-btn" data-tab="elec">💡 콘센트 · 조명 · 벽시계</button>
     </div>
@@ -943,6 +1035,49 @@
       </div>
     </div>
 
+    <!-- TV Move Tab -->
+    <div class="tab-panel" id="tab-move">
+      <div class="price-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">벽걸이TV 이전설치 기준가</h3>
+            <span class="tag tag-gold">해체 + 이동 + 재설치</span>
+          </div>
+          <ul class="price-list">
+            <li><span class="price-name">65인치 이하 이전설치</span><span class="price-val">150,000원</span></li>
+            <li><span class="price-name">70인치 이전설치</span><span class="price-val">170,000원</span></li>
+            <li><span class="price-name">80인치 이전설치</span><span class="price-val">220,000원</span></li>
+            <li><span class="price-name">12km 초과 이동</span><span class="price-val">km당 2,000원 추가</span></li>
+            <li><span class="price-name">엘리베이터 없는 계단 양중</span><span class="price-val">현장 확인 후 안내</span></li>
+          </ul>
+          <div class="card-note">※ 아트월·특수 벽체처럼 기존 브래킷 재사용이 어려운 경우에는 새 브래킷 값이 별도로 안내됩니다.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">① 해체 → ② 안전 이동 → ③ 재설치 원스톱</h3>
+            <span class="tag">한 번에 정리</span>
+          </div>
+          <ul class="price-list">
+            <li><span class="price-name">① 기존 벽걸이TV 해체 · 브래킷 철거</span><span class="price-val">기본 포함</span></li>
+            <li><span class="price-name">② 전용 보양재 포장 후 안전 운반</span><span class="price-val">기본 포함</span></li>
+            <li><span class="price-name">③ 새 집 브래킷 재설치 · 수평 조정</span><span class="price-val">기본 포함</span></li>
+            <li><span class="price-name">도착지 화면·단자·음성 테스트</span><span class="price-val">기본 포함</span></li>
+            <li><span class="price-name">셋톱박스 · 공유기 숨김 선정리 추가</span><span class="price-val">+70,000원</span></li>
+          </ul>
+          <div class="card-note">※ 이사 일정에 맞춰 같은 날 해체와 재설치를 묶어 진행할 수 있습니다. 대형 TV는 2인 1조로 옮깁니다.</div>
+        </div>
+      </div>
+
+      <div class="payback-box">
+        <div>
+          <strong>🚚 이사·입주 일정에 맞춰 TV 이전설치도 한 번에</strong>
+          <p>출발지와 도착지만 알려주시면 인치·거리 기준으로 바로 금액을 계산해 드립니다.</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-pick="벽걸이TV 이전설치" style="padding: 10px 16px; font-size: 13.5px;">TV 이전설치 견적 문의</button>
+      </div>
+    </div>
+
     <div class="payback-box">
       <div>
         <strong>🎁 입주민 카페·단톡방 후기 작성 시 2만 원 즉시 페이백</strong>
@@ -1041,6 +1176,44 @@
   </div>
 </section>
 
+<section id="group-buy" class="gb-sec">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-kicker gb-kicker">APT GROUP BUY</div>
+      <h2 class="sec-title">🏢 입주아파트 공동구매 행사 문의</h2>
+      <p class="sec-sub">입주예정자협의회·공동구매 주관자·입주민 단체라면, 단지 일괄 방문으로 더 유리하게 진행할 수 있습니다.</p>
+    </div>
+
+    <div class="gb-grid">
+      <div class="gb-card">
+        <h3>한 번의 방문으로 끝내는 패키지</h3>
+        <p>같은 단지 여러 세대를 하루에 방문하면 이동·출장 시간이 줄어 세대당 부담이 낮아집니다. 필요한 항목만 골라 구성해도 됩니다.</p>
+        <div class="gb-tags">
+          <span>무타공 벽걸이TV</span>
+          <span>숨김 선정리</span>
+          <span>LED 벽시계</span>
+          <span>간접조명</span>
+          <span>콘센트 증설</span>
+        </div>
+      </div>
+      <div class="gb-card">
+        <h3>이런 경우에 맞습니다</h3>
+        <p>입주예정자협의회·공동구매 주관자, 입주민 카페·단톡방 운영자, 시행사·분양 관계자. 사전점검 시즌에 맞춰 일정을 잡으면 입주 직후 시공으로 이어집니다.</p>
+      </div>
+      <div class="gb-card">
+        <h3>진행 방식</h3>
+        <p>단지명·입주 예정월·예상 참여 세대수만 알려주시면, 세대별 견적표와 행사 안내 문구를 함께 준비해 드립니다. 현장 사진이 있으면 더 정확합니다.</p>
+      </div>
+    </div>
+
+    <div class="gb-cta">
+      <button type="button" class="btn btn-primary" data-pick="입주아파트 공동구매 문의">🏢 공동구매 행사 문의하기</button>
+      <a href="tel:010-3408-8300" class="btn btn-ghost">📞 010-3408-8300 전화 상담</a>
+    </div>
+    <p class="gb-note">※ 문의 버튼을 누르시면 아래 견적 폼의 품목이 ‘입주아파트 공동구매 문의’로 바뀌고 단지명·입주 예정월 입력란이 열립니다.</p>
+  </div>
+</section>
+
 <section id="quote-form" class="quote-sec">
   <div class="container">
     <div class="sec-head">
@@ -1061,17 +1234,44 @@
           <div class="chips" role="radiogroup" aria-label="작업 종류">
             <label class="chip"><input type="radio" name="작업 종류" value="무타공 벽걸이TV" checked><span>무타공 벽걸이TV</span></label>
             <label class="chip"><input type="radio" name="작업 종류" value="타공 벽걸이TV"><span>타공 벽걸이TV</span></label>
+            <label class="chip"><input type="radio" name="작업 종류" value="벽걸이TV 이전설치"><span>벽걸이TV 이전설치</span></label>
             <label class="chip"><input type="radio" name="작업 종류" value="일반 선숨김"><span>일반 선숨김</span></label>
             <label class="chip"><input type="radio" name="작업 종류" value="CCTV 설치"><span>CCTV 설치</span></label>
             <label class="chip"><input type="radio" name="작업 종류" value="LED 벽시계"><span>LED 벽시계</span></label>
+            <label class="chip"><input type="radio" name="작업 종류" value="입주아파트 공동구매 문의"><span>입주아파트 공동구매 문의</span></label>
             <label class="chip"><input type="radio" name="작업 종류" value="기타"><span>기타</span></label>
           </div>
         </div>
 
-        <div class="field">
+        <div class="field" id="areaField">
           <label for="q-area">설치 지역 (동까지) <span class="req">*</span></label>
           <input id="q-area" name="설치 지역" type="text" placeholder="예: 인천 남동구 간석동" autocomplete="off" data-required>
           <p class="err">설치 지역(동까지)을 적어주세요.</p>
+        </div>
+
+        <div class="qgrid cond" id="moveFields" hidden>
+          <div class="field">
+            <label for="q-from">출발지 (동까지) <span class="req">*</span></label>
+            <input id="q-from" name="출발지" type="text" placeholder="예: 인천 남동구 간석동" autocomplete="off" data-required>
+            <p class="err">출발지 동을 적어주세요.</p>
+          </div>
+          <div class="field">
+            <label for="q-to">도착지 · 새 집 (동까지) <span class="req">*</span></label>
+            <input id="q-to" name="도착지" type="text" placeholder="예: 인천 연수구 송도동" autocomplete="off" data-required>
+            <p class="err">도착지 동을 적어주세요.</p>
+          </div>
+        </div>
+
+        <div class="qgrid cond" id="gbFields" hidden>
+          <div class="field">
+            <label for="q-apt">아파트 단지명 <span class="req">*</span></label>
+            <input id="q-apt" name="아파트 단지명" type="text" placeholder="예: 인천 계양 A2블록" autocomplete="off" data-required>
+            <p class="err">단지명을 적어주세요.</p>
+          </div>
+          <div class="field">
+            <label for="q-in">입주예정월</label>
+            <input id="q-in" name="입주예정월" type="text" placeholder="예: 2027년 3월">
+          </div>
         </div>
 
         <div class="field">
@@ -1220,6 +1420,59 @@
 (function () {
   var form = document.getElementById('quoteForm');
   if (!form) return;
+  var section = document.getElementById('quote-form');
+  var areaField = document.getElementById('areaField');
+  var moveFields = document.getElementById('moveFields');
+  var gbFields = document.getElementById('gbFields');
+  var radios = form.querySelectorAll('input[name="작업 종류"]');
+  var current = '';
+
+  function clearBox(box) {
+    if (!box) return;
+    box.querySelectorAll('input, select, textarea').forEach(function (el) { el.value = ''; });
+  }
+
+  function sync() {
+    var picked = form.querySelector('input[name="작업 종류"]:checked');
+    var v = picked ? picked.value : '';
+    var isMove = v === '벽걸이TV 이전설치';
+    var isGb = v === '입주아파트 공동구매 문의';
+
+    if (current && current !== v) {
+      if (current === '벽걸이TV 이전설치') clearBox(moveFields);
+      if (current === '입주아파트 공동구매 문의') clearBox(gbFields);
+    }
+    current = v;
+
+    if (moveFields) moveFields.hidden = !isMove;
+    if (gbFields) gbFields.hidden = !isGb;
+    if (areaField) areaField.hidden = isMove || isGb;
+  }
+
+  radios.forEach(function (r) { r.addEventListener('change', sync); });
+  form.addEventListener('reset', function () { setTimeout(sync, 0); });
+
+  document.querySelectorAll('[data-pick]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var val = btn.getAttribute('data-pick');
+      var target = form.querySelector('input[name="작업 종류"][value="' + val + '"]');
+      if (target) target.checked = true;
+      sync();
+      if (section && section.scrollIntoView) section.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (val === '입주아파트 공동구매 문의' && gbFields) {
+        var first = gbFields.querySelector('input');
+        if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 420);
+      }
+    });
+  });
+
+  sync();
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById('quoteForm');
+  if (!form) return;
 
   var result = form.querySelector('[data-result]');
   var resultTitle = form.querySelector('[data-result-title]');
@@ -1247,6 +1500,7 @@
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
       var wrap = el.closest('.field');
+      if (el.closest('[hidden]')) { if (wrap) wrap.classList.remove('invalid'); continue; }
       var v = (el.value || '').trim();
       var ok = v.length > 0;
       if (ok && el.getAttribute('data-type') === 'tel') ok = isPhoneLike(v);
