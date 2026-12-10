@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>엣지(EDGE) | 10초 간편 견적 접수</title>
+<style>
+  :root {
+    --forest: #163832;
+    --forest-deep: #0D2420;
+    --teal: #1E6B5E;
+    --teal-soft: #E6F4F1;
+    --amber: #F59E0B;
+    --paper: #F5F4EF;
+    --surface: #FFFFFF;
+    --text: #1C1917;
+    --muted: #57534E;
+    --line: #E2E0D9;
+    --ok: #15803D;
+    --err: #C2410C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    background:
+      radial-gradient(120% 55% at 50% 0%, #E7F0EC 0%, rgba(231, 240, 236, 0) 60%),
+      var(--paper);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  .page { width: 100%; max-width: 620px; margin: 0 auto; padding: 0 16px; }
+
+  /* ── Header ───────────────────────────── */
+  .hd {
+    background: linear-gradient(152deg, var(--forest-deep) 0%, var(--forest) 60%, #24594F 100%);
+    color: #fff;
+    border-radius: 0 0 22px 22px;
+    padding: 16px 18px 22px;
+    margin: 0 -16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hd::after {
+    content: "";
+    position: absolute;
+    right: -80px; top: -100px;
+    width: 230px; height: 230px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(110, 231, 183, 0.20) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hd-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .mark {
+    width: 32px; height: 32px; border-radius: 9px;
+    flex-shrink: 0;
+    background: #fff; color: var(--forest);
+    display: grid; place-items: center;
+    font-size: 16px; font-weight: 900;
+  }
+  .brand-txt { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; }
+  .brand-sub { display: block; font-size: 9.5px; font-weight: 600; color: #6EE7B7; letter-spacing: 0.02em; margin-top: 3px; word-break: keep-all; }
+  .call {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 8px 12px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .eyebrow {
+    margin-top: 20px;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.14em; color: #A7F3D0;
+  }
+  .hd h1 {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(23px, 6.4vw, 31px);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin-top: 7px;
+  }
+  .hd-desc { font-size: 13.5px; color: #D6D3D1; margin-top: 9px; max-width: 430px; }
+
+  /* 요금 칩 */
+  .fares {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 15px;
+    position: relative; z-index: 1;
+  }
+  .fare {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(167, 243, 208, 0.25);
+    border-radius: 9px;
+    padding: 7px 10px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .fare small { display: block; font-size: 10px; color: #A7F3D0; font-weight: 600; }
+  .fare b { font-size: 14px; font-weight: 800; font-family: 'JetBrains Mono', 'Pretendard', monospace; }
+  .fx { font-size: 10px; color: #D6D3D1; margin-top: 9px; }
+
+  /* ── Ticket ───────────────────────────── */
+  .ticket-wrap { margin-top: 20px; }
+  .ticket {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 16px 40px rgba(22, 56, 50, 0.11);
+  }
+  /* 러기지 태그 구멍 */
+  .tag-hole {
+    position: absolute;
+    top: -9px; left: 50%;
+    width: 46px; height: 18px;
+    margin-left: -23px;
+    border-radius: 0 0 22px 22px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-top: none;
+  }
+  .ticket-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 24px 18px 12px;
+  }
+  .tk-kicker {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--teal);
+  }
+  .tk-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400; font-size: 22px; color: var(--forest);
+    margin-top: 3px;
+  }
+  .tk-no { font-size: 11px; color: #A8A29E; margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+  .stamp {
+    flex: 0 0 auto;
+    width: 54px; height: 54px;
+    border: 2px solid rgba(30, 107, 94, 0.5);
+    border-radius: 50%;
+    color: rgba(30, 107, 94, 0.8);
+    display: grid; place-items: center;
+    font-size: 10.5px; font-weight: 800; line-height: 1.15; text-align: center;
+    transform: rotate(-11deg);
+    letter-spacing: -0.02em;
+  }
+  .perf { position: relative; height: 20px; }
+  .perf span { position: absolute; left: 15px; right: 15px; top: 50%; border-top: 2px dashed #D9D7CF; }
+  .perf::before, .perf::after {
+    content: ""; position: absolute; top: 50%; margin-top: -11px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--paper);
+  }
+  .perf::before { left: -12px; box-shadow: inset -1px 0 0 var(--line); }
+  .perf::after { right: -12px; box-shadow: inset 1px 0 0 var(--line); }
+  .ticket-body { padding: 4px 18px 18px; }
+
+  .quick-note {
+    font-size: 12px; color: var(--teal);
+    background: var(--teal-soft);
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  /* ── Fields ───────────────────────────── */
+  .field { margin-bottom: 13px; }
+  .field > label:not(.chip):not(.check), .field .lbl {
+    display: block;
+    font-size: 12.5px; font-weight: 700; color: var(--forest);
+    margin-bottom: 7px;
+  }
+  .req { color: var(--err); }
+  input[type="text"], input[type="tel"], input[type="date"], select, textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    color: var(--text);
+    background: #FBFAF7;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    padding: 12px 13px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2357534E' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 38px;
+  }
+  textarea { min-height: 70px; resize: vertical; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: #A8A29E; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(30, 107, 94, 0.14);
+  }
+  .hint { font-size: 11px; color: #A8A29E; margin-top: 5px; }
+  .err { display: none; font-size: 11.5px; font-weight: 700; color: var(--err); margin-top: 5px; }
+  .field.invalid input, .field.invalid select { border-color: var(--err); background: #FFF7ED; }
+  .field.invalid .err { display: block; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chip span {
+    display: inline-block;
+    padding: 9px 11px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #FBFAF7;
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .chip input:checked + span {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+  }
+  .chip input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .chip:active span { transform: scale(0.97); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .checks { display: grid; gap: 7px; }
+  .check {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--teal-soft);
+    border: 1.5px solid #CFE5DF;
+    border-radius: 10px;
+    padding: 10px 11px;
+    cursor: pointer;
+  }
+  .check input {
+    -webkit-appearance: none; appearance: none;
+    flex: 0 0 auto;
+    width: 19px; height: 19px;
+    border: 1.5px solid #A7C9C0;
+    border-radius: 6px;
+    background: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+  }
+  .check input:checked { background: var(--forest); border-color: var(--forest); }
+  .check input:checked::after {
+    content: "";
+    width: 5px; height: 9px;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(42deg) translateY(-1px);
+  }
+  .check span { font-size: 12.5px; font-weight: 700; color: var(--forest); line-height: 1.4; }
+  .check span em { font-style: normal; font-weight: 600; color: var(--teal); }
+
+  .go {
+    width: 100%;
+    margin-top: 6px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--forest);
+    color: #fff;
+    font-size: 16.5px; font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .go:active { transform: scale(0.985); }
+  .go[disabled] { opacity: 0.65; }
+  .consent { font-size: 11px; color: #A8A29E; text-align: center; margin-top: 9px; line-height: 1.5; }
+
+  /* ── Result ───────────────────────────── */
+  .result {
+    display: none;
+    margin-top: 14px;
+    padding: 14px;
+    border: 1.5px dashed #7FC8B7;
+    border-radius: 12px;
+    background: #ECF8F4;
+  }
+  .result.show { display: block; }
+  .result.ok { border-color: #86EFAC; background: #F0FDF4; }
+  .result h4 { font-size: 14px; font-weight: 800; color: var(--forest); }
+  .result.ok h4 { color: var(--ok); }
+  .result-note { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.55; }
+  .result pre {
+    margin-top: 10px;
+    padding: 11px;
+    background: #fff;
+    border: 1px solid #D5EDE6;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #44403C;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 230px;
+    overflow: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .qbtn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1.5px solid var(--teal);
+    background: #fff;
+    color: var(--teal);
+    font-size: 13px; font-weight: 800; font-family: inherit;
+    cursor: pointer;
+  }
+  .qbtn.solid { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .qbtn[hidden] { display: none; }
+  .copy-hint { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+
+  /* ── After ────────────────────────────── */
+  .after {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .after h3 {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 17px;
+    color: var(--forest);
+  }
+  .after p { font-size: 13px; color: var(--muted); margin-top: 7px; }
+  .nums { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 13px; }
+  .nums a {
+    background: var(--teal-soft);
+    border: 1px solid #CFE5DF;
+    border-radius: 11px;
+    padding: 11px 12px;
+    display: block;
+  }
+  .nums b { display: block; font-size: 15px; font-weight: 800; color: var(--forest); font-family: 'JetBrains Mono', 'Pretendard', monospace; }
+  .nums span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  footer {
+    margin-top: 18px;
+    padding: 16px 4px 0;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: #8A857E;
+    line-height: 1.7;
+  }
+  footer b { color: var(--forest); font-weight: 800; }
+
+  @media (max-width: 400px) {
+    .call { font-size: 11.5px; padding: 6px 9px; gap: 3px; }
+    .brand-sub { font-size: 8.5px; }
+  }
+
+  @media (min-width: 700px) {
+    .page { max-width: 660px; padding: 0 22px; }
+    .hd { margin: 0 -22px; padding: 20px 26px 24px; border-radius: 0 0 26px 26px; }
+    .ticket-head { padding: 26px 24px 14px; }
+    .ticket-body { padding: 6px 24px 24px; }
+    .checks { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1000px) {
+    .page { max-width: 1040px; padding: 0 28px; }
+    .hd { margin: 0 -28px; padding: 26px 40px 30px; }
+    .layout { display: grid; grid-template-columns: 1fr 1.05fr; gap: 26px; align-items: start; margin-top: 8px; }
+    .hd-desc { max-width: 470px; }
+    .ticket-wrap { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hd">
+    <div class="hd-row">
+      <a class="brand" href="#">
+        <span class="mark">E</span>
+        <span class="brand-txt">엣지 (EDGE)<span class="brand-sub">안마의자 이전설치 · 폐기 · 소파 수리</span></span>
+      </a>
+      <a class="call" href="tel:010-3204-5200">📞 010-3204-5200</a>
+    </div>
+    <p class="eyebrow">QUICK QUOTE · 10 SEC</p>
+    <h1>모델명만 알려주세요.<br>요금은 거리로 바로 나옵니다.</h1>
+    <p class="hd-desc">출발지·도착지 동과 연락처만 남겨주시면, 거리 기준 요금으로 바로 회신드립니다.</p>
+    <div class="fares">
+      <div class="fare"><small>같은 공간</small><b>8만</b></div>
+      <div class="fare"><small>5km 이내</small><b>14만</b></div>
+      <div class="fare"><small>10km 미만</small><b>16만</b></div>
+      <div class="fare"><small>15km 미만</small><b>18만</b></div>
+    </div>
+    <p class="fx">※ 엘리베이터 없는 계단 양중은 현장 조건 확인 후 사전 안내드립니다.</p>
+  </header>
+
+  <div class="layout">
+    <section class="ticket-wrap">
+      <form class="ticket" id="quoteForm" data-quote data-brand="엣지(EDGE)" data-subject="[엣지] 새 견적 접수"
+            action="https://formsubmit.co/selfcctv@naver.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="[엣지] 새 견적 접수">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+
+        <span class="tag-hole" aria-hidden="true"></span>
+
+        <div class="ticket-head">
+          <div>
+            <p class="tk-kicker">MOVE REQUEST</p>
+            <h2 class="tk-title">이동 접수증</h2>
+            <p class="tk-no" id="ticketNo">No. E-</p>
+          </div>
+          <div class="stamp">바로<br>배차</div>
+        </div>
+        <div class="perf" aria-hidden="true"><span></span></div>
+
+        <div class="ticket-body">
+          <p class="quick-note">① 서비스 &nbsp;② 출발지·도착지 &nbsp;③ 연락처 — 세 개만 있으면 접수 끝입니다.</p>
+
+          <div class="field">
+            <span class="lbl">서비스 <span class="req">*</span></span>
+            <div class="chips" role="radiogroup" aria-label="서비스">
+              <label class="chip"><input type="radio" name="서비스" value="안마의자 이전설치" checked><span>안마의자 이전설치</span></label>
+              <label class="chip"><input type="radio" name="서비스" value="안마의자 단독 폐기·수거"><span>단독 폐기·수거</span></label>
+              <label class="chip"><input type="radio" name="서비스" value="소파 출장 수리"><span>소파 출장 수리</span></label>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="qFrom">출발지 (동까지) <span class="req">*</span></label>
+              <input id="qFrom" name="출발지" type="text" placeholder="예: 시흥 정왕동" autocomplete="off" data-required>
+              <p class="err">출발지 동을 적어주세요.</p>
+            </div>
+            <div class="field">
+              <label for="qTo">도착지 · 작업 지역 <span class="req">*</span></label>
+              <input id="qTo" name="도착지 / 작업 지역" type="text" placeholder="예: 인천 논현동" autocomplete="off" data-required>
+              <p class="err">도착지(작업 지역) 동을 적어주세요.</p>
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="qElev">엘리베이터</label>
+              <select id="qElev" name="엘리베이터">
+                <option>있음</option>
+                <option>없음 (계단 양중)</option>
+                <option>잘 모르겠음</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qEtc">특이사항</label>
+              <input id="qEtc" name="특이사항" type="text" placeholder="예: 좁은 문, 3층 계단">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="qModel">모델명 · 증상</label>
+            <input id="qModel" name="모델명 / 증상" type="text" placeholder="예: 바디프랜드 더팬텀 / 소파 쿠션 꺼짐">
+            <p class="hint">모델명을 모르시면 사진을 문자로 보내주셔도 됩니다.</p>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="qDate">희망 날짜</label>
+              <input id="qDate" name="희망 날짜" type="date">
+            </div>
+            <div class="field">
+              <label for="qTime">희망 시간대</label>
+              <select id="qTime" name="희망 시간대">
+                <option>아무 때나</option>
+                <option>오전 (9~12시)</option>
+                <option>오후 (12~17시)</option>
+                <option>저녁 (17시 이후)</option>
+                <option>전화로 협의</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="qTel">연락처 <span class="req">*</span></label>
+            <input id="qTel" name="연락처" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" data-required data-type="tel">
+            <p class="err">연락처를 정확히 입력해 주세요. (숫자 9~11자리)</p>
+          </div>
+
+          <div class="field">
+            <span class="lbl">할인 적용 (해당되면 체크)</span>
+            <div class="checks">
+              <label class="check"><input type="checkbox" name="할인" value="후기 할인 1만원"><span>후기 남기면 <em>1만원 할인</em></span></label>
+              <label class="check"><input type="checkbox" name="할인" value="일정 조율 할인 1만원"><span>일정 조율하면 <em>1만원 할인</em></span></label>
+            </div>
+          </div>
+
+          <button class="go" type="submit">견적 접수하기 <span aria-hidden="true">→</span></button>
+          <p class="consent">입력하신 연락처는 견적·일정 안내 목적으로만 사용됩니다.<br>확인 후 30분 안에 연락드립니다.</p>
+
+          <div class="result" data-result>
+            <h4 data-result-title>접수 내용 미리보기</h4>
+            <p class="result-note" data-result-note></p>
+            <pre data-result-body></pre>
+            <div class="result-actions">
+              <button type="button" class="qbtn solid" data-copy>📋 내용 복사</button>
+              <button type="button" class="qbtn" data-resend hidden>메일로 직접 보내기</button>
+            </div>
+            <p class="copy-hint" data-copy-hint hidden>복사 버튼이 안 되면 위 내용을 길게 눌러 선택한 뒤 복사해 주세요.</p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="after">
+      <h3>사진 한 장이면 요금이 확정됩니다</h3>
+      <p>안마의자 모델명과 출발지·도착지 문틀·계단 사진을 아래 번호로 문자로 보내주세요. 분해가 필요한지 미리 알면 현장 추가금 없이 정확한 금액을 드립니다.</p>
+      <div class="nums">
+        <a href="tel:010-3204-5200"><b>010-3204-5200</b><span>전화 · 사진 문자 상담 (엣지 직통)</span></a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p><b>엣지 (EDGE)</b> | 대표 채종만 | 상담·문의 010-3204-5200</p>
+    <p>서비스 지역: 인천 · 부천 · 시흥 · 경기 · 서울 전 지역</p>
+    <p style="margin-top:6px;">접수된 내용은 견적 안내와 일정 조율 목적으로만 사용하며, 상담 완료 후 3개월 뒤 파기합니다.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var form = document.querySelector('form[data-quote]');
+  if (!form) return;
+
+  var result = form.querySelector('[data-result]');
+  var resultTitle = form.querySelector('[data-result-title]');
+  var resultNote = form.querySelector('[data-result-note]');
+  var resultBody = form.querySelector('[data-result-body]');
+  var copyBtn = form.querySelector('[data-copy]');
+  var resendBtn = form.querySelector('[data-resend]');
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var submitLabel = submitBtn ? submitBtn.textContent : '접수하기';
+  var lastText = '';
+
+  var noEl = document.getElementById('ticketNo');
+  if (noEl) {
+    var d = new Date();
+    noEl.textContent = 'No. E-' + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+
+  function pad(n) { return ('0' + n).slice(-2); }
+
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function isPhoneLike(v) {
+    var digits = String(v).replace(/[^0-9]/g, '');
+    return digits.length >= 9 && digits.length <= 11;
+  }
+
+  function validate() {
+    var firstBad = null;
+    var list = form.querySelectorAll('[data-required]');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      var wrap = el.closest('.field');
+      var v = (el.value || '').trim();
+      var ok = v.length > 0;
+      if (ok && el.getAttribute('data-type') === 'tel') ok = isPhoneLike(v);
+      if (wrap) wrap.classList.toggle('invalid', !ok);
+      if (!ok && !firstBad) firstBad = el;
+    }
+    if (firstBad) {
+      try { firstBad.focus({ preventScroll: true }); } catch (e) {}
+      if (firstBad.scrollIntoView) firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return false;
+    }
+    return true;
+  }
+
+  form.querySelectorAll('input, select, textarea').forEach(function (el) {
+    var clear = function () {
+      var wrap = el.closest('.field');
+      if (wrap) wrap.classList.remove('invalid');
+    };
+    el.addEventListener('input', clear);
+    el.addEventListener('change', clear);
+  });
+
+  function rows() {
+    var out = [];
+    var index = {};
+    var fd = new FormData(form);
+    fd.forEach(function (value, key) {
+      if (key.charAt(0) === '_') return;
+      var val = String(value).trim();
+      if (!val) return;
+      if (index[key] !== undefined) {
+        out[index[key]][1] += ', ' + val;
+      } else {
+        index[key] = out.length;
+        out.push([key, val]);
+      }
+    });
+    return out;
+  }
+
+  function textOf(list) {
+    var brand = form.getAttribute('data-brand') || '엣지(EDGE)';
+    var lines = ['[' + brand + '] 간편 견적 접수', '접수 시각: ' + stamp(), ''];
+    list.forEach(function (r) { lines.push('· ' + r[0] + ': ' + r[1]); });
+    return lines.join('\n');
+  }
+
+  function jsonOf(list) {
+    var o = {
+      '_subject': form.getAttribute('data-subject') || '[엣지] 새 견적 접수',
+      '_template': 'table',
+      '_captcha': 'false'
+    };
+    list.forEach(function (r) { o[r[0]] = r[1]; });
+    o['접수 시각'] = stamp();
+    return o;
+  }
+
+  function reveal() {
+    result.classList.add('show');
+    if (result.scrollIntoView) result.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  function showPreview(list, mode) {
+    lastText = textOf(list);
+    result.classList.remove('ok');
+    resultTitle.textContent = (mode === 'app') ? '접수 내용 미리보기 (테스트 완료)' : '접수 내용 미리보기';
+    resultNote.textContent = (mode === 'app')
+      ? '현재는 피클 앱 미리보기 상태입니다. 무료 웹 호스팅에 올리면 고객이 제출할 때 selfcctv@naver.com으로 바로 메일이 들어옵니다. 지금은 아래 내용을 복사해 문자로 보내 주세요.'
+      : '지금 화면이 피클 앱 안이라면 외부 전송이 막혀 있어 미리보기로 보여드립니다. 무료 웹 호스팅에 올리면 고객이 제출할 때 selfcctv@naver.com으로 바로 메일이 들어옵니다. 웹에서 열었는데 이 화면이 보이면 발송이 지연된 것이니 아래 “메일로 직접 보내기”를 눌러주세요.';
+    resultBody.textContent = lastText;
+    resendBtn.hidden = (mode === 'app');
+    reveal();
+  }
+
+  function showSuccess(list) {
+    lastText = textOf(list);
+    result.classList.add('ok');
+    resultTitle.textContent = '접수 완료!';
+    resultNote.textContent = '확인 후 30분 안에 연락드립니다. 급하시면 010-3204-5200으로 바로 전화 주세요.';
+    resultBody.textContent = lastText;
+    resendBtn.hidden = true;
+    reveal();
+  }
+
+  function copyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function selectText(el) {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function flash(btn, msg) {
+    var old = btn.textContent;
+    btn.textContent = msg;
+    setTimeout(function () { btn.textContent = old; }, 1800);
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      if (!lastText) return;
+      var hint = form.querySelector('[data-copy-hint]');
+      if (copyFallback(lastText)) { flash(copyBtn, '복사됨 ✓'); return; }
+      selectText(resultBody);
+      flash(copyBtn, '길게 눌러 복사');
+      if (hint) hint.hidden = false;
+    });
+  }
+
+  if (resendBtn) {
+    resendBtn.addEventListener('click', function () {
+      form.removeAttribute('novalidate');
+      if (typeof form.submit === 'function') form.submit();
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    var list = rows();
+    var appLike = false;
+    try {
+      var ua = navigator.userAgent || '';
+      appLike = !/^https?:$/.test(location.protocol) || !location.hostname ||
+        navigator.onLine === false || /pickle/i.test(ua);
+    } catch (err) { appLike = true; }
+
+    if (appLike) { showPreview(list, 'app'); return; }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = '접수 중...';
+    }
+
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
+      showPreview(list, 'web');
+    }, 6000);
+
+    fetch('https://formsubmit.co/ajax/selfcctv@naver.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(jsonOf(list))
+    }).then(function (res) {
+      return res.json().then(function (body) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var s = (body && body.success !== undefined) ? String(body.success).toLowerCase() : '';
+        if (s === 'false') throw new Error('rejected');
+        return body || {};
+      }, function () {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return {};
+      });
+    }).then(function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
+      showSuccess(list);
+      form.reset();
+    }).catch(function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
+      showPreview(list, 'web');
+    });
+  });
+})();
+</script>
+</body>
+</html>
