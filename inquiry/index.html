@@ -499,6 +499,8 @@
     sending = false;
     submitBtn.disabled = false;
     submitBtn.textContent = submitLabel;
+    var countEl = document.getElementById('fPhotoCount');
+    if (countEl) countEl.disabled = false;
   }
 
   // 값이 빈 입력은 disabled 로 만들어 전송에서 제외한다 (disabled 필드는 전송되지 않음)
@@ -583,7 +585,10 @@
       var stampEl = document.getElementById('fStamp');
       if (stampEl) stampEl.value = stamp();
       var countEl = document.getElementById('fPhotoCount');
-      if (countEl) countEl.value = files.length ? String(files.length) : '';
+      if (countEl) {
+        countEl.value = files.length ? String(files.length) : '';
+        countEl.disabled = !files.length; // 사진이 없으면 '사진 장수' 줄도 보내지 않는다
+      }
 
       setTimeout(function () {
         if (!sending) return;
