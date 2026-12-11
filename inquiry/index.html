@@ -239,6 +239,9 @@
       <input type="hidden" name="_subject" value="[문의] 부재중 문의 접수">
       <input type="hidden" name="_template" value="table">
       <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" id="nxNext" value="">
+      <input type="hidden" name="접수 시각" id="fStamp" value="">
+      <input type="hidden" name="사진 장수" id="fPhotoCount" value="">
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
 
       <p class="card-head"><span>●</span> 1분이면 됩니다 · 필수 3개만 채우면 접수됩니다.</p>
@@ -310,16 +313,6 @@
       <div class="alert" id="alert"></div>
     </form>
 
-    <section class="done" id="done" hidden>
-      <div class="mark" aria-hidden="true">✓</div>
-      <h2>접수됐습니다</h2>
-      <p>작업이 끝나는 대로 확인해서<br>연락드리겠습니다.</p>
-      <div class="summary" id="summary"></div>
-      <div class="calls">
-        <a href="tel:010-3408-8300">전화로 문의 <span>010-3408-8300</span></a>
-      </div>
-      <p class="again">급하시면 위 번호로 바로 전화 주세요 · <a href="#" id="againLink">새로 문의하기</a></p>
-    </section>
   </main>
 
   <footer>
@@ -331,8 +324,6 @@
 <script>
 (function () {
   var form = document.getElementById('inquiryForm');
-  var doneBox = document.getElementById('done');
-  var summaryBox = document.getElementById('summary');
   var alertBox = document.getElementById('alert');
   var submitBtn = form.querySelector('button[type="submit"]');
   var submitLabel = submitBtn.textContent;
@@ -465,125 +456,124 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
-  function summaryHtml(data) {
-    var rows = [];
-    ['이름', '연락처', '지역', '필요한 일', '희망일', '층수', '엘리베이터'].forEach(function (k) {
-      if (data[k]) rows.push('<b>' + k + '</b> ' + escapeHtml(data[k]));
-    });
-    if (data['현장 사진']) rows.push('<b>사진</b> ' + escapeHtml(data['현장 사진']));
-    if (data['문의 내용']) rows.push('<b>문의</b> ' + escapeHtml(data['문의 내용']));
-    return rows.join('<br>');
-  }
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"]/g, function (c) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
-    });
+  /* ── 제출 (일반 form POST: 사진이 메일 첨부로 전달됨) ── */
+  var sending = false;
+  var extraInputs = [];
+
+  // 사진은 1장당 파일 입력 1개로 보낸다 (FormSubmit은 파일 입력 필드마다 첨부를 만든다)
+  // 보낼 장수만큼만 입력을 만들어 빈 파일 입력이 함께 전송되지 않게 한다
+  function prepareFileInputs(count) {
+    extraInputs.forEach(function (el) { el.remove(); });
+    extraInputs = [];
+    var inputs = [];
+    for (var i = 0; i < count; i++) {
+      var el;
+      if (i === 0) {
+        el = photoInput;
+      } else {
+        el = document.createElement('input');
+        el.type = 'file';
+        el.name = '현장 사진 ' + (i + 1);
+        el.style.display = 'none';
+        el.tabIndex = -1;
+        form.appendChild(el);
+        extraInputs.push(el);
+      }
+      inputs.push(el);
+    }
+    return inputs;
   }
 
-  function collect() {
-    var data = {};
-    var need = (document.getElementById('qNeed').value || '').trim();
-    if (need) data['필요한 일'] = need;
-    [['qName', '이름'], ['qTel', '연락처'], ['qArea', '지역'], ['qDate', '희망일'],
-     ['qFloor', '층수'], ['qMemo', '문의 내용']].forEach(function (p) {
-      var v = (document.getElementById(p[0]).value || '').trim();
-      if (v) data[p[1]] = v;
-    });
-    var elev = form.querySelector('input[name="엘리베이터"]:checked');
-    if (elev) data['엘리베이터'] = elev.value;
-    if (picked.length) data['현장 사진'] = picked.length + '장';
-    return data;
+  function putFile(input, file) {
+    try {
+      var dt = new DataTransfer();
+      if (file) dt.items.add(file);
+      input.files = dt.files;
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
-  /* ── 제출 ── */
+  function resetBtn() {
+    sending = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = submitLabel;
+  }
+
+  // 접수 완료 페이지(_next) 주소: 지금 열린 주소 기준 (로컬 테스트에서도 동작)
+  (function setNext() {
+    var el = document.getElementById('nxNext');
+    if (!el) return;
+    try {
+      el.value = new URL('thanks.html', location.href).href.replace(/\?.*$/, '');
+    } catch (e) {
+      el.value = 'https://garam032.github.io/inquiry/thanks.html';
+    }
+  })();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    if (sending) return;
     clearAlert();
     if (!validate()) {
       showAlert('필수 항목 3개(이름·연락처·지역)만 채워주시면 됩니다.');
       return;
     }
 
-    var data = collect();
+    sending = true;
     submitBtn.disabled = true;
     submitBtn.textContent = '보내는 중입니다…';
 
     Promise.all(picked.map(function (p) { return shrink(p.file); })).then(function (files) {
       var total = files.reduce(function (s, f) { return s + f.size; }, 0);
       if (total > MAX_TOTAL) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = submitLabel;
+        resetBtn();
         showAlert('사진 용량이 큽니다. 사진 수를 줄이거나 문자·카카오톡으로 따로 보내주세요.');
         return;
       }
 
-      var fd = new FormData();
-      fd.append('_subject', (form.querySelector('[name="_subject"]').value || '[문의] 가람·엣지 부재중 문의 접수'));
-      fd.append('_template', 'table');
-      fd.append('_captcha', 'false');
-      fd.append('접수 시각', stamp());
-      Object.keys(data).forEach(function (k) {
-        if (k !== '현장 사진') fd.append(k, data[k]);
+      // 축소한 사진을 파일 입력에 다시 넣어 일반 POST로 함께 보낸다
+      if (!files.length && !putFile(photoInput, null)) {
+        resetBtn();
+        showAlert('전송 준비에 실패했습니다. 잠시 뒤 다시 시도해 주세요.');
+        return;
+      }
+      var inputs = prepareFileInputs(files.length);
+      var attachOk = true;
+      inputs.forEach(function (el, i) {
+        var f = files[i];
+        var named = f;
+        try {
+          if (f && /^image\/jpe?g$/i.test(f.type)) {
+            named = new File([f], '현장사진' + (i + 1) + '.jpg', { type: 'image/jpeg' });
+          }
+        } catch (err) { named = f; }
+        if (!putFile(el, named)) attachOk = false;
       });
-      files.forEach(function (f, i) {
-        fd.append('현장 사진' + (i ? ' ' + (i + 1) : ''), f, '현장사진' + (i + 1) + '.jpg');
-      });
-      if (files.length) fd.append('사진 장수', String(files.length));
+      if (!attachOk) {
+        resetBtn();
+        showAlert('사진을 전송 형식으로 준비하지 못했습니다. 사진은 문자·카카오톡으로 보내주셔도 됩니다.');
+        return;
+      }
 
-      var settled = false;
-      var timer = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        submitBtn.disabled = false;
-        submitBtn.textContent = submitLabel;
+      var stampEl = document.getElementById('fStamp');
+      if (stampEl) stampEl.value = stamp();
+      var countEl = document.getElementById('fPhotoCount');
+      if (countEl) countEl.value = files.length ? String(files.length) : '';
+
+      setTimeout(function () {
+        if (!sending) return;
+        resetBtn();
         showAlert('전송이 평소보다 오래 걸리고 있습니다. 잠시 뒤 다시 보내보시거나, ' +
                   '<a href="tel:010-3408-8300">010-3408-8300</a>' + '으로 전화 주세요.');
-      }, 40000);
+      }, 45000);
 
-      fetch('https://formsubmit.co/ajax/f2d7404d17885eadbacbf9c0624f0dde', {
-        method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: fd
-      }).then(function (res) {
-        return res.text().then(function (t) {
-          var body = {};
-          try { body = JSON.parse(t); } catch (err) {}
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          var s = (body && body.success !== undefined) ? String(body.success).toLowerCase() : 'true';
-          if (s === 'false') throw new Error('rejected');
-          return body;
-        });
-      }).then(function () {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        summaryBox.innerHTML = summaryHtml(data);
-        form.hidden = true;
-        doneBox.hidden = false;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }).catch(function () {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        submitBtn.disabled = false;
-        submitBtn.textContent = submitLabel;
-        showAlert('지금은 전송이 되지 않았습니다. 잠시 뒤 다시 눌러주시거나, ' +
-                  '<a href="tel:010-3408-8300">010-3408-8300</a>' + '으로 전화 주세요.');
-      });
+      form.submit(); // submit 이벤트를 거치지 않는 실제 전송
     });
   });
 
-  document.getElementById('againLink').addEventListener('click', function (e) {
-    e.preventDefault();
-    picked.forEach(function (p) { URL.revokeObjectURL(p.url); });
-    picked = [];
-    renderPhotos();
-    doneBox.hidden = true;
-    form.hidden = false;
-    form.reset();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  // 뒤로 돌아왔을 때 버튼이 잠긴 채로 남지 않게
+  window.addEventListener('pageshow', function () { resetBtn(); });
 })();
 </script>
-</body>
-</html>
