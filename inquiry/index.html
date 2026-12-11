@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16232E">
+<meta name="robots" content="noindex">
+<title>부재중 문의 남기기</title>
+<style>
+  :root {
+    --ink: #16232E;
+    --ink-deep: #0E1720;
+    --slate: #33475B;
+    --amber: #E08A2B;
+    --garam: #1B6CA8;
+    --edge: #1E6B5E;
+    --paper: #F4F2ED;
+    --surface: #FFFFFF;
+    --text: #1B2430;
+    --muted: #5C6B7A;
+    --line: #E3E0D8;
+    --ok: #16653F;
+    --err: #C2410C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background: radial-gradient(120% 50% at 50% 0%, #E8EDF1 0%, rgba(232, 237, 241, 0) 62%), var(--paper);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  a { color: inherit; text-decoration: none; }
+  .page { width: 100%; max-width: 560px; margin: 0 auto; padding: 0 14px; }
+
+  /* ── header ── */
+  .hd {
+    background: linear-gradient(158deg, var(--ink-deep) 0%, var(--ink) 62%, #23384A 100%);
+    color: #fff;
+    border-radius: 0 0 22px 22px;
+    padding: 16px 18px 24px;
+    margin: 0 -14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hd::after {
+    content: ""; position: absolute; right: -80px; top: -100px;
+    width: 230px; height: 230px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(224, 138, 43, 0.28) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .brands { display: flex; align-items: center; gap: 8px; position: relative; z-index: 1; flex-wrap: wrap; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    padding: 5px 11px 5px 8px;
+    font-size: 12px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .dot.g { background: #7CC0F0; }
+  .dot.e { background: #7FD8C3; }
+  h1 {
+    font-size: clamp(21px, 6vw, 26px);
+    line-height: 1.36;
+    letter-spacing: -0.025em;
+    font-weight: 800;
+    margin-top: 15px;
+    position: relative; z-index: 1;
+  }
+  .lead {
+    font-size: 13.5px; color: #CBD5E1; margin-top: 10px;
+    position: relative; z-index: 1;
+  }
+  .lead + .lead { margin-top: 4px; }
+  .lead.small { font-size: 12px; color: #93A6B8; margin-top: 7px; }
+  .lead b { color: #fff; font-weight: 700; }
+
+  /* ── card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(22, 35, 46, 0.09);
+    padding: 18px 16px 20px;
+    margin-top: -14px;
+    position: relative;
+  }
+  .card-head { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+  .card-head span { color: var(--amber); }
+
+  .field { margin-top: 15px; }
+  .field > label, .field > .lbl {
+    display: block;
+    font-size: 13px; font-weight: 700; color: var(--ink);
+    margin-bottom: 7px;
+  }
+  .req { color: var(--err); }
+  .opt { font-size: 11px; font-weight: 600; color: #93A1AE; margin-left: 4px; }
+  input[type="text"], input[type="tel"], input[type="date"], textarea {
+    width: 100%; font: inherit; font-size: 16px; color: var(--text);
+    background: #FAFAF8; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 13px 13px; -webkit-appearance: none; appearance: none;
+  }
+  textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
+  input::placeholder, textarea::placeholder { color: #A3AEBA; }
+  input:focus, textarea:focus {
+    outline: none; border-color: var(--slate); background: #fff;
+    box-shadow: 0 0 0 3px rgba(51, 71, 91, 0.10);
+  }
+  .err-msg { display: none; font-size: 11.5px; font-weight: 700; color: var(--err); margin-top: 6px; }
+  .field.invalid input, .field.invalid textarea { border-color: var(--err); background: #FFF7F4; }
+  .field.invalid .err-msg { display: block; }
+  .hint { font-size: 11.5px; color: #93A1AE; margin-top: 6px; line-height: 1.45; }
+  .sr-file {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chip span {
+    display: inline-block;
+    padding: 11px 13px;
+    border: 1.5px solid var(--line); border-radius: 11px;
+    background: #FAFAF8;
+    font-size: 13.5px; font-weight: 700; color: var(--slate);
+    cursor: pointer; transition: all 0.12s ease;
+  }
+  .chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:focus-visible + span { outline: 2px solid var(--slate); outline-offset: 2px; }
+  .chip:active span { transform: scale(0.97); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row2 .field { margin-top: 15px; }
+
+  /* photo */
+  .photo-box {
+    border: 1.5px dashed #C9D3DD; border-radius: 12px;
+    background: #FAFAF8; padding: 14px 13px;
+    display: flex; align-items: center; gap: 11px;
+    cursor: pointer;
+  }
+  .photo-box:active { background: #F4F5F3; }
+  .photo-ico {
+    width: 38px; height: 38px; border-radius: 10px; flex: 0 0 auto;
+    background: #EEF2F5; display: grid; place-items: center; font-size: 18px;
+  }
+  .photo-txt { font-size: 13px; font-weight: 700; color: var(--slate); }  .photo-txt small { display: block; font-size: 11.5px; font-weight: 500; color: #93A1AE; margin-top: 2px; }
+  .photo-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  .thumb { position: relative; width: 58px; height: 58px; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button {
+    position: absolute; top: 2px; right: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    border: none; background: rgba(14, 23, 32, 0.72); color: #fff;
+    font-size: 11px; line-height: 1; cursor: pointer; font-family: inherit;
+  }
+
+  .go {
+    width: 100%; margin-top: 20px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 17px; border: none; border-radius: 13px;
+    background: var(--ink); color: #fff;
+    font-size: 17px; font-weight: 800; font-family: inherit;
+    cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .go:active { transform: scale(0.985); }
+  .go[disabled] { opacity: 0.62; }
+  .privacy { font-size: 11px; color: #93A1AE; text-align: center; margin-top: 11px; line-height: 1.55; }
+
+  .alert {
+    display: none; margin-top: 14px; padding: 12px 13px;
+    border-radius: 11px; background: #FFF6F1; border: 1px solid #F6D6C4;
+    font-size: 12.5px; color: #8A3B10; font-weight: 600; line-height: 1.5;
+  }
+  .alert.show { display: block; }
+  .alert a { text-decoration: underline; }
+
+  /* ── done ── */
+  .done { text-align: center; padding: 16px 2px 6px; }
+  .done .mark {
+    width: 62px; height: 62px; margin: 0 auto 14px;
+    border-radius: 50%; background: #E8F4EC; color: var(--ok);
+    display: grid; place-items: center; font-size: 30px;
+  }
+  .done h2 { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  .done p { font-size: 13.5px; color: var(--muted); margin-top: 9px; line-height: 1.6; }
+  .done .summary {
+    margin-top: 16px; text-align: left;
+    background: #FAFAF8; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 13px; font-size: 12.5px; color: var(--slate); line-height: 1.75;
+  }
+  .done .summary b { color: var(--ink); font-weight: 700; }
+  .calls { display: grid; gap: 8px; margin-top: 16px; }
+  .calls a {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #F4F6F8; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; font-size: 14px; font-weight: 800; color: var(--ink);
+  }
+  .calls a span { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .again { margin-top: 14px; font-size: 12px; color: #93A1AE; }
+  .again a { text-decoration: underline; }
+
+  footer {
+    margin-top: 16px; padding: 14px 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 11px; color: #8B97A3; line-height: 1.7; text-align: center;
+  }
+  footer b { color: var(--slate); font-weight: 700; }
+
+  @media (min-width: 480px) {
+    .hd { padding: 18px 22px 26px; }
+    .card { padding: 20px 20px 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hd">
+    <div class="brands">
+      <span class="brand"><i class="dot g"></i>설치·수리 문의 접수</span>
+    </div>
+    <h1>지금은 현장 작업 중이라<br>전화를 바로 받기 어렵습니다.</h1>
+    <p class="lead">아래에 <b>지역</b>과 <b>문의 내용</b>만 남겨주시면, 작업이 끝나는 대로 확인해서 연락드리겠습니다.</p>
+    <p class="lead small">현장 사진을 함께 보내주시면 더 정확하게 안내드릴 수 있습니다.</p>
+  </header>
+
+  <main class="card">
+    <form id="inquiryForm"
+          action="https://formsubmit.co/f2d7404d17885eadbacbf9c0624f0dde"
+          method="POST" enctype="multipart/form-data" novalidate
+          accept-charset="UTF-8">
+      <input type="hidden" name="_subject" value="[문의] 부재중 문의 접수">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+
+      <p class="card-head"><span>●</span> 1분이면 됩니다 · 필수 3개만 채우면 접수됩니다.</p>
+
+      <div class="field" id="fName">
+        <label for="qName">이름 <span class="req">*</span></label>
+        <input id="qName" name="이름" type="text" placeholder="홍길동" autocomplete="name" data-required>
+        <p class="err-msg">이름을 적어주세요.</p>
+      </div>
+
+      <div class="field" id="fTel">
+        <label for="qTel">연락처 <span class="req">*</span></label>
+        <input id="qTel" name="연락처" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" data-required data-type="tel">
+        <p class="err-msg">연락처를 정확히 입력해 주세요. (숫자 9~11자리)</p>
+      </div>
+
+      <div class="field" id="fArea">
+        <label for="qArea">지역 (동까지) <span class="req">*</span></label>
+        <input id="qArea" name="지역" type="text" placeholder="예: 인천 남동구 간석동" autocomplete="off" data-required>
+        <p class="err-msg">지역을 동까지 적어주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="qNeed">필요한 일 <span class="opt">선택</span></label>
+        <input id="qNeed" name="필요한 일" type="text" placeholder="예: 거실 65인치 TV 벽걸이 설치, 안마의자 다른 집으로 옮기기">
+        <p class="hint">CCTV · 벽걸이TV · 안마의자 · 소파 수리 등 뭐든 편하게 적어주세요.</p>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="qDate">희망일 <span class="opt">선택</span></label>
+          <input id="qDate" name="희망일" type="date">
+        </div>
+        <div class="field">
+          <label for="qFloor">층수 <span class="opt">선택</span></label>
+          <input id="qFloor" name="층수" type="text" placeholder="예: 3층 / 15층">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">엘리베이터 <span class="opt">선택</span></span>
+        <div class="chips" role="radiogroup" aria-label="엘리베이터">
+          <label class="chip"><input type="radio" name="엘리베이터" value="있음"><span>있음</span></label>
+          <label class="chip"><input type="radio" name="엘리베이터" value="없음"><span>없음</span></label>
+          <label class="chip"><input type="radio" name="엘리베이터" value="모름"><span>모름</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">현장 사진 <span class="opt">선택 · 여러 장 가능</span></span>
+        <label class="photo-box" for="qPhotos">
+          <span class="photo-ico" aria-hidden="true">📷</span>
+          <span class="photo-txt">사진 고르기<small>설치할 벽·제품 사진이면 충분합니다</small></span>
+        </label>
+        <input id="qPhotos" name="현장 사진" type="file" accept="image/*" multiple class="sr-file">
+        <div class="photo-list" id="photoList"></div>
+        <p class="hint" id="photoHint">휴대폰 사진은 보내기 전에 자동으로 줄여서 보냅니다. (최대 4장)</p>
+        <p class="hint">사진 전송이 안 되면 문자·카카오톡으로 보내주셔도 됩니다.</p>
+      </div>
+
+      <div class="field">
+        <label for="qMemo">문의 내용 <span class="opt">선택</span></label>
+        <textarea id="qMemo" name="문의 내용" placeholder="예: 아파트 거실에 65인치 TV 벽걸이 설치 문의드립니다."></textarea>
+      </div>
+
+      <button class="go" type="submit">문의 남기기 <span aria-hidden="true">→</span></button>
+      <p class="privacy">남겨주신 정보는 상담 목적으로만 사용하고, 상담이 끝나면 보관하지 않습니다.</p>
+
+      <div class="alert" id="alert"></div>
+    </form>
+
+    <section class="done" id="done" hidden>
+      <div class="mark" aria-hidden="true">✓</div>
+      <h2>접수됐습니다</h2>
+      <p>작업이 끝나는 대로 확인해서<br>연락드리겠습니다.</p>
+      <div class="summary" id="summary"></div>
+      <div class="calls">
+        <a href="tel:010-3408-8300">전화로 문의 <span>010-3408-8300</span></a>
+      </div>
+      <p class="again">급하시면 위 번호로 바로 전화 주세요 · <a href="#" id="againLink">새로 문의하기</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>CCTV · 벽걸이TV · 안마의자 · 소파 수리 설치 상담</p>
+    <p>대표 채종만 · 010-3408-8300</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('inquiryForm');
+  var doneBox = document.getElementById('done');
+  var summaryBox = document.getElementById('summary');
+  var alertBox = document.getElementById('alert');
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var submitLabel = submitBtn.textContent;
+  var photoInput = document.getElementById('qPhotos');
+  var photoList = document.getElementById('photoList');
+  var photoHint = document.getElementById('photoHint');
+  var MAX_FILES = 4;
+  var MAX_TOTAL = 4 * 1024 * 1024; // 전송 전 합계 상한 (FormSubmit 요청 한도 고려)
+  var picked = []; // {file, url}
+
+  /* ── 사진 선택 ── */
+  function renderPhotos() {
+    photoList.innerHTML = '';
+    picked.forEach(function (p, i) {
+      var d = document.createElement('div');
+      d.className = 'thumb';
+      var img = document.createElement('img');
+      img.src = p.url;
+      img.alt = '첨부 사진 ' + (i + 1);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '×';
+      b.setAttribute('aria-label', '사진 ' + (i + 1) + ' 삭제');
+      b.addEventListener('click', function () {
+        URL.revokeObjectURL(p.url);
+        picked.splice(i, 1);
+        renderPhotos();
+      });
+      d.appendChild(img);
+      d.appendChild(b);
+      photoList.appendChild(d);
+    });
+    if (!picked.length) {
+      photoHint.textContent = '휴대폰 사진은 보내기 전에 자동으로 줄여서 보냅니다. (최대 4장)';
+      return;
+    }
+    var total = picked.reduce(function (s, p) { return s + p.file.size; }, 0);
+    photoHint.textContent = picked.length + '장 선택됨 · 약 ' + (total / 1048576).toFixed(1) + 'MB · 보낼 때 자동으로 줄입니다';
+  }
+
+  photoInput.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(photoInput.files || []);
+    var skipped = 0;
+    files.forEach(function (f) {
+      if (picked.length >= MAX_FILES) { skipped++; return; }
+      picked.push({ file: f, url: URL.createObjectURL(f) });
+    });
+    photoInput.value = '';
+    renderPhotos();
+    if (skipped) {
+      photoHint.textContent = '사진은 최대 4장까지 보낼 수 있습니다. 나머지 ' + skipped + '장은 문자나 카카오톡으로 보내주세요.';
+    }
+    clearAlert();
+  });
+
+  /* ── 사진 줄이기 (긴 변 1600px, JPEG) ── */
+  function shrink(file) {
+    return new Promise(function (resolve) {
+      try {
+        if (!/^image\//.test(file.type) || /gif$/i.test(file.type)) return resolve(file);
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+            var w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(img, 0, 0, w, h);
+            cv.toBlob(function (blob) {
+              URL.revokeObjectURL(url);
+              if (!blob || blob.size >= file.size) return resolve(file);
+              var name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+              resolve(new File([blob], name, { type: 'image/jpeg' }));
+            }, 'image/jpeg', 0.82);
+          } catch (e) { URL.revokeObjectURL(url); resolve(file); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      } catch (e) { resolve(file); }
+    });
+  }
+
+  /* ── 검증 ── */
+  function isPhone(v) {
+    var d = String(v).replace(/[^0-9]/g, '');
+    return d.length >= 9 && d.length <= 11;
+  }
+  function validate() {
+    var bad = null;
+    ['fName', 'fTel', 'fArea'].forEach(function (id) {
+      var wrap = document.getElementById(id);
+      var el = wrap.querySelector('input');
+      var v = (el.value || '').trim();
+      var ok = v.length > 0;
+      if (ok && el.getAttribute('data-type') === 'tel') ok = isPhone(v);
+      wrap.classList.toggle('invalid', !ok);
+      if (!ok && !bad) bad = el;
+    });
+    if (bad) {
+      bad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      try { bad.focus({ preventScroll: true }); } catch (e) {}
+      return false;
+    }
+    return true;
+  }
+  ['qName', 'qTel', 'qArea'].forEach(function (id) {
+    var el = document.getElementById(id);
+    var clear = function () {
+      el.closest('.field').classList.remove('invalid');
+      clearAlert();
+    };
+    el.addEventListener('input', clear);
+    el.addEventListener('change', clear);
+  });
+
+  function clearAlert() {
+    alertBox.classList.remove('show');
+    alertBox.innerHTML = '';
+  }
+
+  function showAlert(html) {
+    alertBox.innerHTML = html;
+    alertBox.classList.add('show');
+    alertBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  function stamp() {
+    var d = new Date(), p = function (n) { return ('0' + n).slice(-2); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function summaryHtml(data) {
+    var rows = [];
+    ['이름', '연락처', '지역', '필요한 일', '희망일', '층수', '엘리베이터'].forEach(function (k) {
+      if (data[k]) rows.push('<b>' + k + '</b> ' + escapeHtml(data[k]));
+    });
+    if (data['현장 사진']) rows.push('<b>사진</b> ' + escapeHtml(data['현장 사진']));
+    if (data['문의 내용']) rows.push('<b>문의</b> ' + escapeHtml(data['문의 내용']));
+    return rows.join('<br>');
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  function collect() {
+    var data = {};
+    var need = (document.getElementById('qNeed').value || '').trim();
+    if (need) data['필요한 일'] = need;
+    [['qName', '이름'], ['qTel', '연락처'], ['qArea', '지역'], ['qDate', '희망일'],
+     ['qFloor', '층수'], ['qMemo', '문의 내용']].forEach(function (p) {
+      var v = (document.getElementById(p[0]).value || '').trim();
+      if (v) data[p[1]] = v;
+    });
+    var elev = form.querySelector('input[name="엘리베이터"]:checked');
+    if (elev) data['엘리베이터'] = elev.value;
+    if (picked.length) data['현장 사진'] = picked.length + '장';
+    return data;
+  }
+
+  /* ── 제출 ── */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearAlert();
+    if (!validate()) {
+      showAlert('필수 항목 3개(이름·연락처·지역)만 채워주시면 됩니다.');
+      return;
+    }
+
+    var data = collect();
+    submitBtn.disabled = true;
+    submitBtn.textContent = '보내는 중입니다…';
+
+    Promise.all(picked.map(function (p) { return shrink(p.file); })).then(function (files) {
+      var total = files.reduce(function (s, f) { return s + f.size; }, 0);
+      if (total > MAX_TOTAL) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitLabel;
+        showAlert('사진 용량이 큽니다. 사진 수를 줄이거나 문자·카카오톡으로 따로 보내주세요.');
+        return;
+      }
+
+      var fd = new FormData();
+      fd.append('_subject', (form.querySelector('[name="_subject"]').value || '[문의] 가람·엣지 부재중 문의 접수'));
+      fd.append('_template', 'table');
+      fd.append('_captcha', 'false');
+      fd.append('접수 시각', stamp());
+      Object.keys(data).forEach(function (k) {
+        if (k !== '현장 사진') fd.append(k, data[k]);
+      });
+      files.forEach(function (f, i) {
+        fd.append('현장 사진' + (i ? ' ' + (i + 1) : ''), f, '현장사진' + (i + 1) + '.jpg');
+      });
+      if (files.length) fd.append('사진 장수', String(files.length));
+
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitLabel;
+        showAlert('전송이 평소보다 오래 걸리고 있습니다. 잠시 뒤 다시 보내보시거나, ' +
+                  '<a href="tel:010-3408-8300">010-3408-8300</a>' + '으로 전화 주세요.');
+      }, 40000);
+
+      fetch('https://formsubmit.co/ajax/f2d7404d17885eadbacbf9c0624f0dde', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: fd
+      }).then(function (res) {
+        return res.text().then(function (t) {
+          var body = {};
+          try { body = JSON.parse(t); } catch (err) {}
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var s = (body && body.success !== undefined) ? String(body.success).toLowerCase() : 'true';
+          if (s === 'false') throw new Error('rejected');
+          return body;
+        });
+      }).then(function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        summaryBox.innerHTML = summaryHtml(data);
+        form.hidden = true;
+        doneBox.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }).catch(function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        submitBtn.disabled = false;
+        submitBtn.textContent = submitLabel;
+        showAlert('지금은 전송이 되지 않았습니다. 잠시 뒤 다시 눌러주시거나, ' +
+                  '<a href="tel:010-3408-8300">010-3408-8300</a>' + '으로 전화 주세요.');
+      });
+    });
+  });
+
+  document.getElementById('againLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    picked.forEach(function (p) { URL.revokeObjectURL(p.url); });
+    picked = [];
+    renderPhotos();
+    doneBox.hidden = true;
+    form.hidden = false;
+    form.reset();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
