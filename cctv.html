@@ -239,6 +239,25 @@
   .why-card h3 { font-size: 16px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
   .why-card p { font-size: 13.5px; color: var(--muted); }
 
+  /* Showcase (시공 예시) */
+  .showcase-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 26px; }
+  .shot-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+  }
+  .shot-img {
+    display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+    background: var(--blue-soft); border-bottom: 1px solid var(--line);
+  }
+  .shot-body { padding: 15px 17px 16px; }
+  .shot-title { font-size: 15.5px; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; line-height: 1.4; }
+  .shot-desc { font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .shot-cap {
+    display: inline-block; margin-top: 10px; padding: 4px 8px;
+    font-size: 11px; font-weight: 600; color: #64748B;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  }
+
   /* Field cards */
   .field-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .site-card {
@@ -428,6 +447,7 @@
     .header-nav { display: flex; }
     .stats-grid { grid-template-columns: repeat(4, 1fr); }
     .price-grid { grid-template-columns: repeat(2, 1fr); }
+    .showcase-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .why-grid { grid-template-columns: repeat(3, 1fr); }
     .case-grid { grid-template-columns: repeat(3, 1fr); }
     .field-grid { grid-template-columns: repeat(4, 1fr); }
@@ -698,6 +718,28 @@
       <h2 class="sec-title">이런 곳에 설치합니다</h2>
       <p class="sec-sub">공간마다 필요한 카메라 위치와 대수가 다릅니다.</p>
     </div>
+
+    <div class="showcase-grid">
+      <figure class="shot-card">
+        <img class="shot-img" src="cctv-bullet.jpg" width="960" height="720" loading="lazy" decoding="async"
+             alt="실외 처마 아래 방수 하이박스와 함께 설치된 흰색 불릿형 CCTV 카메라">
+        <figcaption class="shot-body">
+          <div class="shot-title">실외·현관·주차장 불릿 카메라</div>
+          <p class="shot-desc">비와 습기를 막는 방수 하이박스로 연결부를 감싸고, 외부로 나가는 배선을 보호해 마감하는 구성입니다.</p>
+          <span class="shot-cap">시공 구성 예시 이미지 · 실제 현장 사진 아님</span>
+        </figcaption>
+      </figure>
+      <figure class="shot-card">
+        <img class="shot-img" src="cctv-dome.jpg" width="960" height="720" loading="lazy" decoding="async"
+             alt="매장 천장에 깔끔하게 붙여 설치된 흰색 돔형 CCTV 카메라">
+        <figcaption class="shot-body">
+          <div class="shot-title">매장·사무실·실내 돔 카메라</div>
+          <p class="shot-desc">천장에 붙여 깔끔하게 마감하고, 넓은 화각으로 카운터와 통로의 사각지대를 줄이는 구성입니다.</p>
+          <span class="shot-cap">시공 구성 예시 이미지 · 실제 현장 사진 아님</span>
+        </figcaption>
+      </figure>
+    </div>
+
     <div class="field-grid">
       <div class="site-card">
         <h3>🏠 가정 · 아파트</h3>
