@@ -137,8 +137,8 @@ body{
 .sec[data-sec="site"] .dot{ background:#1D5FD6; }
 .sec[data-sec="form"] .dot{ background:#D9540B; }
 .sec[data-sec="manage"] .dot{ background:#0E7C5A; }
-.sec.pin .dot{ background:var(--amber); }
-.sec.pin .sec-h h2{ color:var(--amber); }
+.sec.is-pin .dot{ background:var(--amber); }
+.sec.is-pin .sec-h h2{ color:var(--amber); }
 
 .list{ display:grid; gap:7px; }
 
@@ -265,7 +265,7 @@ body{
   .hero{ max-width:1000px; width:calc(100% - 48px); padding:22px 24px 16px; margin-top:20px; }
   .hd h1{ font-size:31px; }
   .lists{ max-width:1000px; grid-template-columns:1fr 1fr; gap:18px 20px; padding:22px 24px calc(30px + env(safe-area-inset-bottom)); }
-  .sec.pin{ grid-column:1/-1; }
+  .sec.is-pin{ grid-column:1/-1; }
   .foot{ max-width:1000px; padding:0 26px calc(34px + env(safe-area-inset-bottom)); }
   .chev .w{ display:inline; font-size:11px; font-weight:700; margin-right:2px; }
   .item:hover{ border-color:var(--tone-ring); }
@@ -381,7 +381,7 @@ body{
   }
 
   function secHTML(s, arr, isPin){
-    return '<section class="sec' + (isPin ? ' pin' : '') + '" data-sec="' + s.id + '">'
+    return '<section class="sec' + (isPin ? ' is-pin' : '') + '" data-sec="' + s.id + '">'
       + '<div class="sec-h"><span class="dot" aria-hidden="true"></span>'
         + '<h2>' + esc(s.name) + '</h2><em>' + esc(s.sub) + '</em>'
         + '<span class="n">' + arr.length + '</span></div>'
