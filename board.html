@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="오늘의 현장·마케팅 체크보드">
+<title>오늘의 현장·마케팅 체크보드</title>
+
+<meta name="theme-color" content="#5A686F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090F12" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="체크보드">
+<meta name="application-name" content="체크보드">
+
+<link rel="manifest" href="board.webmanifest">
+<link rel="apple-touch-icon" href="board-icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="board-icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="board-icon-512.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hahmlet:wght@400..900&display=swap">
+
+<!--
+  오늘의 현장·마케팅 체크보드 — 웹(홈 화면) 버전 2026-12-17(목).
+  체크는 누른 기기의 localStorage(chk_<id>)에만 저장됩니다. 서버로 보내지 않습니다.
+  고객 전화번호·상세 주소는 이 버전에 넣지 않습니다.
+-->
+<style>
+  :root{
+    color-scheme: light dark;
+    --font: Pretendard, 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --cond: 'Barlow Condensed', Pretendard, 'Apple SD Gothic Neo', sans-serif;
+    --serif: Hahmlet, 'Nanum Myeongjo', serif;
+
+    --desk:#5A686F; --desk-dot:rgba(255,255,255,.07);
+    --paper:#FBF8EE; --card:#FFFFFF; --sheen:rgba(255,255,255,.5);
+    --ink:#1C272C; --ink2:#5B676C; --ink3:#8C9799;
+    --line:#E3DECE; --line2:#CEC8B4; --celloff:#EAE5D5;
+    --mark:#FFDF5C; --hi:#FFD84D;
+    --ok:#1C7A54; --okbg:#DBEEE2;
+    --prog:#225E9C; --progbg:#DDE9F6;
+    --wait:#7A6836; --waitbg:#EFE6CB;
+    --todo:#BC3D25; --todobg:#FADFD4;
+    --film:#232C31; --film-ink:#F5EFDC; --film-sub:#A2ADAA;
+    --film-line:rgba(245,239,220,.45); --film-hole:rgba(245,239,220,.2);
+    --shadow:0 30px 50px -28px rgba(8,16,18,.6), 0 2px 3px rgba(8,16,18,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --desk:#090F12; --desk-dot:rgba(255,255,255,.035);
+      --paper:#171F23; --card:#1E282D; --sheen:rgba(255,255,255,.035);
+      --ink:#EFEBDD; --ink2:#A6B0AE; --ink3:#72807F;
+      --line:#2B363B; --line2:#3B474D; --celloff:#242F34;
+      --mark:rgba(236,201,76,.30); --hi:#EBCB50;
+      --ok:#5FCF9B; --okbg:rgba(95,207,155,.15);
+      --prog:#88B8F2; --progbg:rgba(136,184,242,.16);
+      --wait:#D6C28B; --waitbg:rgba(214,194,139,.14);
+      --todo:#F79278; --todobg:rgba(247,146,120,.16);
+      --film:#0C1316; --film-ink:#F3EDDA; --film-sub:#8F9C9A;
+      --film-line:rgba(243,237,218,.42); --film-hole:rgba(243,237,218,.16);
+      --shadow:0 30px 50px -28px rgba(0,0,0,.9), 0 2px 3px rgba(0,0,0,.5);
+    }
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:var(--font);
+    font-size:15px; line-height:1.45;
+    color:var(--ink);
+    background-color:var(--desk);
+    background-image:radial-gradient(var(--desk-dot) 1.1px, transparent 1.5px);
+    background-size:15px 15px;
+    min-height:100vh;
+    padding:calc(38px + env(safe-area-inset-top)) 10px calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:contain;
+  }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; touch-action:manipulation; }
+  a{ color:inherit; }
+  h1,h2,h3,p,ul{ margin:0; padding:0; }
+  ul{ list-style:none; }
+  :focus-visible{ outline:2px solid var(--prog); outline-offset:2px; border-radius:6px; }
+
+  /* ---------- sheet + clip ---------- */
+  .sheet{
+    position:relative; max-width:980px; margin:0 auto;
+    background-color:var(--paper);
+    background-image:linear-gradient(180deg, var(--sheen), transparent 140px);
+    border-radius:16px;
+    padding:42px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow:var(--shadow);
+  }
+  .clip{
+    position:absolute; top:-27px; left:50%; transform:translateX(-50%);
+    width:118px; height:46px; pointer-events:none;
+    filter:drop-shadow(0 5px 5px rgba(0,0,0,.32));
+  }
+  .clip svg{ display:block; width:100%; height:100%; }
+  .clip .hole{ fill:var(--paper); }
+
+  /* ---------- masthead ---------- */
+  .mast{ padding-bottom:15px; border-bottom:2px solid var(--ink); position:relative; }
+  .mast::after{ content:""; position:absolute; left:0; right:0; bottom:-6px; height:1px; background:var(--ink); opacity:.28; }
+  .mast-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .kicker{
+    font-family:var(--cond); font-size:11px; font-weight:600; letter-spacing:1.6px;
+    color:var(--ink3); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
+  }
+  .mast-date{ flex:none; font-family:var(--cond); font-size:15px; font-weight:600; letter-spacing:.8px; color:var(--ink2); white-space:nowrap; }
+  .mast-date b{ display:inline-block; margin-left:4px; padding:1px 6px 2px; border-radius:5px; background:var(--ink); color:var(--paper); font-weight:600; font-size:13px; }
+  h1{
+    font-family:var(--serif); font-weight:800;
+    font-size:clamp(23px, 6.4vw, 34px); line-height:1.24; letter-spacing:-.9px;
+    margin-top:8px; color:var(--ink); word-break:keep-all;
+  }
+  .hl{
+    background:linear-gradient(transparent 56%, var(--mark) 56%, var(--mark) 94%, transparent 94%);
+    padding:0 3px; margin-left:-3px;
+  }
+  .prog{ display:flex; align-items:center; gap:9px; margin-top:14px; }
+  .prog-lab{ font-family:var(--cond); font-size:13px; font-weight:600; letter-spacing:1.2px; color:var(--ink2); white-space:nowrap; }
+  .prog-num{ font-family:var(--cond); font-size:23px; font-weight:700; line-height:1; letter-spacing:.3px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .prog-num b{ font-weight:700; }
+  .prog-num .tot{ font-size:14px; font-weight:600; color:var(--ink3); }
+  .cells{ display:flex; gap:4px; margin-left:auto; }
+  .cells i{
+    width:11px; height:11px; border-radius:3px; background:var(--celloff);
+    box-shadow:inset 0 0 0 1px var(--line2);
+    transition:background .18s, box-shadow .18s, transform .18s;
+  }
+  .cells i.on{ background:var(--ok); box-shadow:inset 0 0 0 1px var(--ok); transform:scale(1.08); }
+
+  /* ---------- columns ---------- */
+  .cols{ display:grid; grid-template-columns:minmax(0,1fr); }
+  .sec{ min-width:0; padding:20px 0 8px; }
+  .sec + .sec{ border-top:1px dashed var(--line2); }
+  @media (min-width:780px){
+    .cols{
+      grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
+      grid-template-areas:"sched status" "routine status";
+      column-gap:30px; align-items:start;
+    }
+    .sec-sched{ grid-area:sched; padding-bottom:4px; }
+    .sec-routine{ grid-area:routine; }
+    .sec.sec-status{ grid-area:status; border-top:0; border-left:1px dashed var(--line2); padding-left:28px; }
+  }
+
+  .sec-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:12px; }
+  .sec-no{ font-family:var(--cond); font-size:22px; font-weight:700; letter-spacing:1px; line-height:1; color:var(--ink3); }
+  .sec-head h2{
+    font-size:18px; font-weight:800; letter-spacing:-.5px; color:var(--ink);
+    display:flex; align-items:center; gap:6px; min-width:0; word-break:keep-all;
+  }
+  .sec-emoji{ font-size:16px; line-height:1; }
+  .sec-side{
+    margin-left:auto; flex:none; font-family:var(--cond), var(--font); font-size:13px; font-weight:600;
+    letter-spacing:.4px; color:var(--ink2); border:1px solid var(--line2);
+    border-radius:999px; padding:2px 9px; white-space:nowrap;
+  }
+
+  /* ---------- checkbox ---------- */
+  .cb{
+    width:30px; height:30px; flex:none; border:2px solid var(--ink3); border-radius:7px;
+    background:var(--paper); display:grid; place-items:center;
+    transition:background .15s, border-color .15s, transform .12s;
+  }
+  .cb svg{ width:18px; height:18px; fill:none; stroke:#fff; stroke-width:3.1; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.4) rotate(-14deg); transition:opacity .15s, transform .22s cubic-bezier(.2,1.6,.4,1); }
+  .cb:active{ transform:scale(.92); }
+  .done .cb{ background:var(--ok); border-color:var(--ok); }
+  .done .cb svg{ opacity:1; transform:scale(1) rotate(0deg); }
+
+  /* ---------- 01 schedule ---------- */
+  .sched{
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px 12px; align-items:center;
+    padding:13px; background:var(--card); border:1px solid var(--line); border-radius:13px;
+    box-shadow:0 10px 18px -18px rgba(15,25,25,.55);
+    cursor:pointer; transition:background .18s, border-color .18s;
+  }
+  .sched + .sched{ margin-top:10px; }
+  .s-time{ font-family:var(--cond); font-size:clamp(24px, 7.2vw, 29px); font-weight:700; line-height:.95; letter-spacing:-.2px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .s-time small{ display:block; margin-top:5px; font-family:var(--font); font-size:11px; font-weight:700; letter-spacing:.2px; color:var(--ink3); }
+  .s-body{ min-width:0; transition:opacity .18s; }
+  .s-top{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 7px; }
+  .sched h3{ font-size:16px; font-weight:800; letter-spacing:-.4px; line-height:1.3; word-break:keep-all; }
+  .pay{ flex:none; font-size:12.5px; font-weight:800; padding:2px 7px; border-radius:6px; background:var(--todobg); color:var(--todo); letter-spacing:-.2px; white-space:nowrap; }
+  .s-meta{ margin-top:4px; font-size:12.5px; color:var(--ink2); line-height:1.4; letter-spacing:-.2px; word-break:keep-all; }
+  .sched.done .s-body{ opacity:.42; }
+  .sched.done h3{ text-decoration:line-through; text-decoration-color:var(--ink3); }
+
+  /* film strip badge */
+  .film{
+    position:relative; margin-top:12px; padding:14px 12px;
+    background:var(--film); color:var(--film-ink); border-radius:11px;
+    display:flex; align-items:center; justify-content:space-between; gap:8px 10px; flex-wrap:wrap;
+    overflow:hidden; box-shadow:0 6px 14px -10px rgba(0,0,0,.55);
+  }
+  .film::before,.film::after{
+    content:""; position:absolute; left:0; right:0; height:4px;
+    background:repeating-linear-gradient(90deg, transparent 0 5px, var(--film-hole) 5px 10px);
+  }
+  .film::before{ top:4px; } .film::after{ bottom:4px; }
+  .film-lead{ display:flex; align-items:center; gap:8px; min-width:0; }
+  .film-ico{ font-size:19px; line-height:1; }
+  .film-lead strong{ display:block; font-size:13.5px; font-weight:800; letter-spacing:-.3px; line-height:1.2; white-space:nowrap; }
+  .film-lead small{ display:block; font-size:10.5px; color:var(--film-sub); margin-top:2px; letter-spacing:-.1px; white-space:nowrap; }
+  .film-slots{ display:flex; gap:6px; margin-left:auto; }
+  .slot{
+    display:inline-flex; align-items:center; gap:4px; padding:5px 9px 5px 7px;
+    font-size:12px; font-weight:700; letter-spacing:-.1px; color:var(--film-ink);
+    border:1.5px dashed var(--film-line); border-radius:8px;
+    transition:background .15s, border-color .15s, color .15s, transform .1s;
+  }
+  .slot svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; opacity:.3; transition:opacity .15s; }
+  .slot.done{ background:var(--hi); border:1.5px solid var(--hi); color:#1B2428; }
+  .slot.done svg{ opacity:1; }
+  .slot:active{ transform:scale(.95); }
+
+  /* ---------- 02 routine ---------- */
+  .task{
+    display:grid; grid-template-columns:50px minmax(0,1fr) auto; gap:10px; align-items:start;
+    padding:11px 0; border-bottom:1px dashed var(--line); cursor:pointer;
+  }
+  .task:last-child{ border-bottom:0; padding-bottom:4px; }
+  .task .cb{ align-self:center; }
+  .tag{
+    display:block; width:100%; margin-top:1px; padding:5px 0 4px; text-align:center;
+    font-family:var(--cond), var(--font); font-size:13px; font-weight:700; line-height:1.1;
+    letter-spacing:.2px; border-radius:6px; white-space:nowrap;
+  }
+  .tag.time{ background:var(--progbg); color:var(--prog); }
+  .tag.direct{ background:var(--todobg); color:var(--todo); font-size:12px; padding:6px 0 5px; }
+  .t-body{ min-width:0; transition:opacity .18s; }
+  .t{ font-size:14.5px; font-weight:500; line-height:1.42; letter-spacing:-.28px; color:var(--ink); word-break:keep-all; }
+  .t b{ font-weight:800; }
+  .sub{ margin-top:3px; font-size:12px; color:var(--ink2); line-height:1.4; letter-spacing:-.15px; word-break:keep-all; }
+  .en{ font-family:var(--cond); font-size:14px; letter-spacing:.3px; }
+  .auto{
+    display:inline-flex; align-items:center; gap:5px; padding:2px 8px 2px 6px; border-radius:999px;
+    background:var(--progbg); color:var(--prog); font-size:11px; font-weight:700; letter-spacing:-.1px;
+  }
+  .auto i{ width:5px; height:5px; border-radius:50%; background:currentColor; flex:none; }
+  .task.done .t-body{ opacity:.42; }
+  .task.done .t{ text-decoration:line-through; text-decoration-color:var(--ink3); }
+
+  /* ---------- 03 status board ---------- */
+  .legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin:-2px 0 12px; font-size:11.5px; font-weight:600; color:var(--ink2); letter-spacing:-.1px; }
+  .lg{ display:inline-flex; align-items:center; gap:5px; }
+  .lg i{ width:7px; height:7px; border-radius:50%; background:var(--tc); }
+  .tone-done{ --tc:var(--ok); --tbg:var(--okbg); }
+  .tone-prog{ --tc:var(--prog); --tbg:var(--progbg); }
+  .tone-wait{ --tc:var(--wait); --tbg:var(--waitbg); }
+  .tone-todo{ --tc:var(--todo); --tbg:var(--todobg); }
+  .pill{
+    display:inline-flex; align-items:center; gap:5px; flex:none; white-space:nowrap;
+    padding:4px 9px 4px 7px; border-radius:999px; background:var(--tbg); color:var(--tc);
+    font-size:11.5px; font-weight:800; letter-spacing:-.25px; line-height:1.2;
+  }
+  .pill i{ width:6px; height:6px; border-radius:50%; background:currentColor; flex:none; }
+
+  .grp + .grp{ margin-top:14px; }
+  .grp-h{
+    display:flex; align-items:center; gap:6px; padding-bottom:6px;
+    font-size:13px; font-weight:800; letter-spacing:-.3px; color:var(--ink);
+    border-bottom:1px solid var(--line2);
+  }
+  .grp-h::before{ content:""; width:4px; height:13px; border-radius:2px; background:var(--ink); flex:none; }
+  .grp-h span{ font-size:13px; line-height:1; }
+  .srow{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dotted var(--line2); }
+  .srow:last-child{ border-bottom:0; padding-bottom:3px; }
+  .sinfo{ display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+  .sname{ font-size:13.5px; font-weight:700; letter-spacing:-.3px; color:var(--ink); line-height:1.35; word-break:keep-all; }
+  .ssub{ font-size:11.5px; color:var(--ink2); letter-spacing:-.15px; line-height:1.35; word-break:keep-all; }
+
+  /* ---------- footer ---------- */
+  .foot{ margin-top:24px; padding-top:14px; border-top:1px dashed var(--line2); }
+  .foot-line{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink2); letter-spacing:-.2px; word-break:keep-all; }
+  .foot-line::before{ content:""; width:5px; height:5px; border-radius:50%; background:var(--ok); flex:none; }
+  .note{ margin-top:7px; text-align:center; font-size:11px; color:var(--ink3); letter-spacing:-.1px; }
+
+  @media (hover:hover){
+    .cb:hover{ border-color:var(--ok); }
+    .slot:hover{ border-color:var(--film-ink); }
+    .sched:hover{ border-color:var(--line2); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <div class="clip" aria-hidden="true">
+    <svg viewBox="0 0 118 46" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="clipMetal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8C9AA3"/>
+          <stop offset=".52" stop-color="#4B5860"/>
+          <stop offset="1" stop-color="#222B30"/>
+        </linearGradient>
+      </defs>
+      <path d="M40 15 V9 a19 6 0 0 1 38 0 V15" fill="none" stroke="#3B474E" stroke-width="5" stroke-linecap="round"/>
+      <rect x="9" y="12" width="100" height="32" rx="10" fill="url(#clipMetal)"/>
+      <rect x="11" y="14" width="96" height="9" rx="5" fill="#FFFFFF" opacity=".14"/>
+      <circle class="hole" cx="34" cy="30" r="5.2"/>
+      <circle class="hole" cx="84" cy="30" r="5.2"/>
+    </svg>
+  </div>
+
+  <header class="mast">
+    <div class="mast-top">
+      <span class="kicker">Daily Field Board</span>
+      <span class="mast-date">2026. 12. 17 <b>목</b></span>
+    </div>
+    <h1>오늘의 현장 ·<br><span class="hl">마케팅 체크보드</span></h1>
+    <div class="prog">
+      <span class="prog-lab">오늘 체크</span>
+      <span class="prog-num"><b id="progDone">0</b><span class="tot"> / 9</span></span>
+      <span class="cells" aria-hidden="true">
+        <i data-cell="0"></i>
+        <i data-cell="1"></i>
+        <i data-cell="2"></i>
+        <i data-cell="3"></i>
+        <i data-cell="4"></i>
+        <i data-cell="5"></i>
+        <i data-cell="6"></i>
+        <i data-cell="7"></i>
+        <i data-cell="8"></i>
+      </span>
+    </div>
+  </header>
+
+  <div class="cols">
+
+    <!-- 01 · 오늘 현장 일정 -->
+    <section class="sec sec-sched" id="sec-sched" aria-labelledby="h-sched">
+      <header class="sec-head">
+        <span class="sec-no" aria-hidden="true">01</span>
+        <h2 id="h-sched"><span class="sec-emoji" aria-hidden="true">📅</span>오늘 현장 일정</h2>
+        <span class="sec-side">12/17 목</span>
+      </header>
+
+      <article class="sched" data-chk="s1">
+        <div class="s-time">10:00<small>오전</small></div>
+        <div class="s-body">
+          <div class="s-top">
+            <h3>계산동 폐기물 수거</h3>
+            <span class="pay">11만</span>
+          </div>
+          <p class="s-meta">계단 양중</p>
+        </div>
+        <button type="button" class="cb" aria-label="계산동 폐기물 수거 완료 체크" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+        </button>
+      </article>
+
+      <article class="sched" data-chk="s2">
+        <div class="s-time">13:00<small>오후</small></div>
+        <div class="s-body">
+          <div class="s-top">
+            <h3>목동 → 인천 서구 안마의자 이전설치</h3>
+          </div>
+          <p class="s-meta">현장 이동 후 이전 설치</p>
+        </div>
+        <button type="button" class="cb" aria-label="목동에서 인천 서구 안마의자 이전설치 완료 체크" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+        </button>
+      </article>
+
+      <div class="film" role="group" aria-label="영상 2개 찍기">
+        <div class="film-lead">
+          <span class="film-ico" aria-hidden="true">🎥</span>
+          <div>
+            <strong>영상 2개 찍기</strong>
+            <small>현장 소식용</small>
+          </div>
+        </div>
+        <div class="film-slots">
+          <button type="button" class="slot" data-chk="v1" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg><span>영상 1</span>
+          </button>
+          <button type="button" class="slot" data-chk="v2" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg><span>영상 2</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · 오늘 마케팅 루틴 -->
+    <section class="sec sec-routine" id="sec-routine" aria-labelledby="h-routine">
+      <header class="sec-head">
+        <span class="sec-no" aria-hidden="true">02</span>
+        <h2 id="h-routine"><span class="sec-emoji" aria-hidden="true">📢</span>오늘 마케팅 루틴</h2>
+        <span class="sec-side">5가지</span>
+      </header>
+
+      <ul class="tasks">
+        <li class="task" data-chk="m1">
+          <span class="tag time">13:00</span>
+          <div class="t-body">
+            <p class="t"><b>당근 소식용 영상 2개(또는 사진)</b> 마루에게 보내기</p>
+            <p class="sub">벽걸이TV · 안마의자/소파 · CCTV</p>
+          </div>
+          <button type="button" class="cb" aria-label="당근 소식용 영상·사진 마루에게 보내기 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m2">
+          <span class="tag time">14:00</span>
+          <div class="t-body">
+            <p class="t">당근 비즈프로필 3곳(채실장 · 가람 · 엣지) 소식 발행</p>
+            <p class="sub"><span class="auto"><i></i>마루 자동 실행</span></p>
+          </div>
+          <button type="button" class="cb" aria-label="당근 비즈프로필 3곳 소식 발행 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m3">
+          <span class="tag direct">직접</span>
+          <div class="t-body">
+            <p class="t">가람 블로그(<span class="en">tvcarrot</span>) 임시저장 글 확인 후 발행</p>
+            <p class="sub">송도 무타공 벽걸이TV 시공 글</p>
+          </div>
+          <button type="button" class="cb" aria-label="가람 블로그 임시저장 글 확인 후 발행 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m4">
+          <span class="tag direct">직접</span>
+          <div class="t-body">
+            <p class="t">당근 채실장 <b>사업자 인증</b> &amp; <b>CCTV 견적 받기</b> 켜기</p>
+            <p class="sub">당근 앱에서</p>
+          </div>
+          <button type="button" class="cb" aria-label="당근 채실장 사업자 인증 및 CCTV 견적 받기 켜기 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m5">
+          <span class="tag direct">직접</span>
+          <div class="t-body">
+            <p class="t">당근 엣지 <b>예약 설정 관리</b>에서 ‘사장님 확인 후 확정’ 확인</p>
+            <p class="sub">당근 앱 · 예약 설정 관리</p>
+          </div>
+          <button type="button" class="cb" aria-label="당근 엣지 사장님 확인 후 확정 설정 확인 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 03 · 심사·진행 현황 -->
+    <section class="sec sec-status" id="sec-status" aria-labelledby="h-status">
+      <header class="sec-head">
+        <span class="sec-no" aria-hidden="true">03</span>
+        <h2 id="h-status"><span class="sec-emoji" aria-hidden="true">🔍</span>심사 · 진행 현황</h2>
+      </header>
+
+      <div class="legend" aria-hidden="true">
+        <span class="lg"><i class="tone-done"></i>완료</span>
+        <span class="lg"><i class="tone-prog"></i>진행중</span>
+        <span class="lg"><i class="tone-wait"></i>대기</span>
+        <span class="lg"><i class="tone-todo"></i>오늘 할일</span>
+      </div>
+
+      <div class="grp">
+        <h3 class="grp-h"><span aria-hidden="true">📊</span>네이버 파워링크</h3>
+        <ul class="slist">
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">가람테크 · 가람CCTV</span>
+              <span class="ssub">파워링크 운영 중</span>
+            </div>
+            <span class="pill tone-done"><i></i><span class="pl">운영중</span></span>
+          </li>
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">엣지 안마의자</span>
+              <span class="ssub">애셋 4개 · 10:30 검수 재확인</span>
+            </div>
+            <span class="pill tone-todo"><i></i><span class="pl">오늘 할일</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grp">
+        <h3 class="grp-h"><span aria-hidden="true">📍</span>네이버 플레이스</h3>
+        <ul class="slist">
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">인천 본점</span>
+              <span class="ssub">플레이스 정보 반영</span>
+            </div>
+            <span class="pill tone-done"><i></i><span class="pl">반영 완료</span></span>
+          </li>
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">가람테크CCTV 관악점</span>
+              <span class="ssub">재신청 심사 · 약 5영업일</span>
+            </div>
+            <span class="pill tone-prog"><i></i><span class="pl">심사중</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grp">
+        <h3 class="grp-h"><span aria-hidden="true">📝</span>블로그 임시저장</h3>
+        <ul class="slist">
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">가람 · 송도 무타공</span>
+              <span class="ssub">벽걸이TV 시공 글</span>
+            </div>
+            <span class="pill tone-wait"><i></i><span class="pl">발행 대기</span></span>
+          </li>
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">엣지 · 공구</span>
+              <span class="ssub">복붙 초안 대기</span>
+            </div>
+            <span class="pill tone-wait"><i></i><span class="pl">대기</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grp">
+        <h3 class="grp-h"><span aria-hidden="true">🧹</span>안 쓰는 사이트 정리</h3>
+        <ul class="slist">
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">왓챠 · 웨이브 · 윌라 · 도매꾹(3) · 11번가 · CU</span>
+              <span class="ssub">정리 완료</span>
+            </div>
+            <span class="pill tone-done"><i></i><span class="pl">완료</span></span>
+          </li>
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">롯데</span>
+              <span class="ssub">오늘 09:00 재확인</span>
+            </div>
+            <span class="pill tone-todo"><i></i><span class="pl">오늘 할일</span></span>
+          </li>
+          <li class="srow">
+            <div class="sinfo">
+              <span class="sname">NOL</span>
+              <span class="ssub">인증 대기</span>
+            </div>
+            <span class="pill tone-wait"><i></i><span class="pl">대기</span></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <p class="foot-line">체크는 누른 기기에만 저장됩니다</p>
+    <p class="note">현황은 Pickle에서 마루가 갱신 · 2026. 12. 17(목)</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEYS = ['s1','s2','v1','v2','m1','m2','m3','m4','m5'];
+
+  function lsGet(k){ try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v){ try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k){ try { window.localStorage.removeItem(k); } catch (e) {} }
+
+  function nodeFor(id){ return document.querySelector('[data-chk="' + id + '"]'); }
+  function isDone(id){ var el = nodeFor(id); return !!(el && el.classList.contains('done')); }
+
+  function paintProgress(){
+    var n = 0, i, on, cell;
+    for (i = 0; i < KEYS.length; i++){
+      on = isDone(KEYS[i]);
+      if (on) n++;
+      cell = document.querySelector('[data-cell="' + i + '"]');
+      if (cell) cell.classList.toggle('on', on);
+    }
+    var num = document.getElementById('progDone');
+    if (num) num.textContent = String(n);
+  }
+
+  function applyDone(id, on){
+    var el = nodeFor(id);
+    if (!el) return;
+    el.classList.toggle('done', on);
+    var cb = el.tagName === 'BUTTON' ? el : el.querySelector('.cb');
+    if (cb) cb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    paintProgress();
+  }
+
+  function toggle(id){
+    var on = !isDone(id);
+    if (on) lsSet('chk_' + id, '1'); else lsDel('chk_' + id);
+    applyDone(id, on);
+  }
+
+  var i;
+  for (i = 0; i < KEYS.length; i++){
+    applyDone(KEYS[i], lsGet('chk_' + KEYS[i]) === '1');
+  }
+  paintProgress();
+
+  var items = document.querySelectorAll('[data-chk]');
+  for (i = 0; i < items.length; i++){
+    (function(el){
+      el.addEventListener('click', function(ev){
+        var t = ev.target;
+        if (el.tagName !== 'BUTTON' && t && t.closest && t.closest('a')) return;
+        toggle(el.getAttribute('data-chk'));
+      });
+    })(items[i]);
+  }
+})();
+</script>
+</body>
+</html>
