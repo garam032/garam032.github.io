@@ -1,0 +1,17 @@
+{
+  "name": "현장 빠른 견적 계산기",
+  "short_name": "견적계산기",
+  "description": "가람테크 · 엣지 현장 견적 계산기",
+  "start_url": "./calc.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F2F5F9",
+  "theme_color": "#1D5FD6",
+  "lang": "ko",
+  "icons": [
+    { "src": "calc-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "calc-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "calc-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

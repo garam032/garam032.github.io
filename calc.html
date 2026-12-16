@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide data-brand="garam">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="가람테크 · 엣지 현장 견적 계산기">
+<meta name="theme-color" content="#1D5FD6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="견적계산기">
+<meta name="application-name" content="견적계산기">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="calc.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="calc-icon-192.png">
+<link rel="apple-touch-icon" href="calc-icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap">
+<title>현장 빠른 견적 계산기</title>
+<style>
+  :root{
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg:#F2F5F9; --card:#FFFFFF; --field:#F6F9FC; --ink:#0E1622; --ink2:#5C6878; --line:#D8E0E9;
+    --dockbg:rgba(255,255,255,.93);
+  }
+  html[data-brand="garam"]{
+    --accent:#1D5FD6; --accent-ink:#15469F; --soft:#EAF1FD; --fill:#1D5FD6; --onfill:#FFFFFF;
+    --grid:rgba(29,95,214,.075);
+  }
+  html[data-brand="edge"]{
+    --accent:#EA580C; --accent-ink:#9A3B06; --soft:#FDF0E7; --fill:#C2410C; --onfill:#FFFFFF;
+    --grid:rgba(234,88,12,.075);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0A0D12; --card:#12171E; --field:#0E131A; --ink:#EDF2F8; --ink2:#8D9AAB; --line:#232C38;
+      --dockbg:rgba(10,13,18,.92);
+    }
+    html[data-brand="garam"]{
+      --accent:#6E9FF8; --accent-ink:#A9C6FF; --soft:rgba(29,95,214,.20); --fill:#1D5FD6;
+      --onfill:#FFFFFF; --grid:rgba(110,159,248,.085);
+    }
+    html[data-brand="edge"]{
+      --accent:#FB8C50; --accent-ink:#FDBC94; --soft:rgba(234,88,12,.18); --fill:#C2410C;
+      --onfill:#FFFFFF; --grid:rgba(251,140,80,.085);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:24px 24px;
+    -webkit-text-size-adjust:100%;
+    padding:14px 12px calc(148px + env(safe-area-inset-bottom));
+    min-height:100vh;
+  }
+  .app{ max-width:1040px; margin:0 auto; }
+
+  /* ---------- header ---------- */
+  .kicker{
+    font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:2.4px;
+    color:var(--accent); text-transform:uppercase; margin:0 0 3px 1px;
+  }
+  .hdr-top{ display:flex; align-items:flex-start; gap:10px; }
+  .hdr-title{
+    font-size:20px; font-weight:800; letter-spacing:-.7px; margin:0; line-height:1.2; min-width:0;
+  }
+  .hdr-reset{
+    flex:none; margin-left:auto; font:inherit; font-size:11px; font-weight:700;
+    color:var(--ink2); background:transparent; border:1px solid var(--line);
+    border-radius:999px; padding:5px 10px; cursor:pointer; letter-spacing:-.2px;
+  }
+  .hdr-reset:active{ background:var(--soft); color:var(--accent-ink); }
+  .brand{ display:flex; align-items:center; gap:7px; margin-top:8px; min-width:0; }
+  .brand-chip{
+    flex:none; font-size:11px; font-weight:800; letter-spacing:-.2px; color:var(--onfill);
+    background:var(--fill); border-radius:5px; padding:3px 8px;
+  }
+  .brand-note{
+    font-family:var(--mono); font-size:10px; font-weight:600; color:var(--ink2);
+    letter-spacing:-.2px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .tabs{
+    display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px; margin-top:11px;
+    padding-top:11px; border-top:1px dashed var(--line);
+  }
+  .tab{
+    min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px;
+    background:var(--card); border:1px solid var(--line); border-radius:9px;
+    padding:7px 2px 6px; color:var(--ink2); font:inherit; cursor:pointer;
+    transition:background .12s, border-color .12s, color .12s;
+  }
+  .tab-ico{ font-size:15px; line-height:1.1; }
+  .tab-txt{
+    font-size:10.5px; font-weight:700; letter-spacing:-.4px; max-width:100%;
+    line-height:1.16; text-align:center; overflow-wrap:break-word;
+  }
+  .tab.on{
+    background:var(--fill); border-color:var(--fill); color:var(--onfill);
+    box-shadow:0 6px 14px -8px var(--accent);
+  }
+  .tab.on .tab-txt{ font-weight:800; }
+
+  /* ---------- layout ---------- */
+  .cols{ display:block; margin-top:12px; }
+  .panel, .side{ min-width:0; }
+
+  /* ---------- groups ---------- */
+  .grp{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:11px 11px 12px; margin-bottom:9px;
+  }
+  .grp-hd{ display:flex; align-items:baseline; gap:7px; margin-bottom:9px; min-width:0; }
+  .grp-no{ font-family:var(--mono); font-size:9.5px; font-weight:700; color:var(--accent); letter-spacing:.6px; }
+  .grp-lb{ font-size:13px; font-weight:800; letter-spacing:-.4px; min-width:0; }
+  .grp-hint{
+    margin-left:auto; font-size:9.5px; color:var(--ink2); letter-spacing:-.2px;
+    flex:none; font-weight:600;
+  }
+  .chips{ display:grid; grid-template-columns:repeat(auto-fit, minmax(132px, 1fr)); gap:6px; }
+  .chip{
+    position:relative; min-width:0; display:flex; align-items:center; gap:6px;
+    justify-content:space-between; text-align:left;
+    background:var(--field); border:1px solid var(--line); border-radius:9px;
+    padding:10px 9px; font:inherit; color:var(--ink); cursor:pointer;
+    transition:background .12s, border-color .12s, transform .07s;
+  }
+  .chip:active{ transform:scale(.985); }
+  .chip-lb{ font-size:12.5px; font-weight:600; letter-spacing:-.35px; line-height:1.28; min-width:0; }
+  .chip-p{
+    flex:none; font-family:var(--mono); font-size:11.5px; font-weight:700;
+    color:var(--ink2); white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .chip.on{ background:var(--soft); border-color:var(--accent); box-shadow:inset 2px 0 0 var(--accent); }
+  .chip.on .chip-lb{ font-weight:800; }
+  .chip.on .chip-p{ color:var(--accent-ink); }
+  .chip-disc .chip-p{ color:var(--ink2); }
+  .chip-disc.on .chip-p{ color:var(--accent-ink); }
+
+  /* extra amount */
+  .qk-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .qk{
+    border:1px solid var(--line); background:var(--field); color:var(--accent-ink);
+    border-radius:999px; padding:7px 12px; font-family:var(--mono); font-size:12px;
+    font-weight:700; cursor:pointer; letter-spacing:-.2px; min-width:0;
+  }
+  .qk:active{ background:var(--soft); border-color:var(--accent); }
+  .qk-row-recent{ margin-top:6px; }
+  .qk-recent{ color:var(--ink2); border-style:dashed; font-size:11px; }
+  .ex-field{
+    display:flex; align-items:center; gap:6px; margin-top:8px;
+    background:var(--field); border:1px solid var(--line); border-radius:9px; padding:5px 10px;
+  }
+  .ex-input{
+    flex:1 1 auto; min-width:0; border:0; background:transparent; outline:none;
+    font-family:var(--mono); font-size:16px; font-weight:700; color:var(--ink);
+    text-align:right; padding:3px 0; letter-spacing:-.5px;
+  }
+  .ex-input::placeholder{ color:var(--ink2); opacity:.55; font-weight:500; }
+  .ex-won{ flex:none; font-size:11px; font-weight:700; color:var(--ink2); }
+  .ex-clr{
+    flex:none; border:0; background:transparent; color:var(--ink2); font-size:13px;
+    padding:3px 2px 3px 5px; cursor:pointer; line-height:1;
+  }
+  .ex-clr:active{ color:var(--accent-ink); }
+
+  /* ---------- quote card ---------- */
+  .qcard{ background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .qcard-hd{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:9px 11px; border-bottom:1px dashed var(--line); background:var(--soft);
+  }
+  .qcard-t{ font-size:11.5px; font-weight:800; letter-spacing:-.3px; color:var(--accent-ink); min-width:0; }
+  .qcard-copy{
+    flex:none; border:1px solid var(--accent); background:var(--card); color:var(--accent-ink);
+    border-radius:999px; font:inherit; font-size:11px; font-weight:800; padding:4px 11px; cursor:pointer;
+  }
+  .qcard-copy:active{ background:var(--soft); }
+  .qcard-body{
+    margin:0; padding:12px 11px 6px; font-family:var(--font); font-size:12.5px;
+    line-height:1.66; white-space:pre-wrap; overflow-wrap:break-word; color:var(--ink);
+    -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; letter-spacing:-.2px;
+  }
+  .qcard-hint{ margin:0; padding:0 11px 11px; font-size:9.5px; color:var(--ink2); letter-spacing:-.2px; }
+
+  /* ---------- dock ---------- */
+  .dock{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:var(--dockbg); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  }
+  .dock-in{ max-width:1040px; margin:0 auto; display:flex; align-items:center; gap:10px; }
+  .dock-sum{ flex:1 1 auto; min-width:0; }
+  .dock-lbl{ font-family:var(--mono); font-size:8.5px; font-weight:700; letter-spacing:2px; color:var(--accent); }
+  .dock-num{
+    display:flex; align-items:baseline; gap:2px; font-family:var(--mono);
+    font-size:27px; font-weight:800; letter-spacing:-1.2px; line-height:1.18;
+    font-variant-numeric:tabular-nums; transform-origin:left center;
+  }
+  .dock-won{ font-family:var(--font); font-size:13px; font-weight:700; color:var(--ink2); letter-spacing:0; }
+  .dock-num.pop{ animation:pop .22s ease-out; }
+  @keyframes pop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.04); } 100%{ transform:scale(1); } }
+  .dock-ledger{
+    font-family:var(--mono); font-size:9.5px; font-weight:600; color:var(--ink2);
+    margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.3px;
+  }
+  .dock-btn{
+    flex:none; border:0; border-radius:11px; background:var(--fill); color:var(--onfill);
+    font:inherit; font-size:13.5px; font-weight:800; letter-spacing:-.4px;
+    padding:15px 17px; cursor:pointer; box-shadow:0 8px 18px -10px var(--accent);
+  }
+  .dock-btn:active{ transform:translateY(1px); }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(102px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 10px); z-index:60; opacity:0; pointer-events:none;
+    background:var(--ink); color:var(--bg); font-size:12.5px; font-weight:800;
+    letter-spacing:-.3px; padding:9px 16px; border-radius:999px; white-space:nowrap;
+    max-width:calc(100vw - 32px); overflow:hidden; text-overflow:ellipsis;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* ---------- wide ---------- */
+  @media (min-width: 820px){
+    body{ padding:18px 18px calc(112px + env(safe-area-inset-bottom)); }
+    .cols{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:14px; align-items:start; }
+    .side{ position:sticky; top:18px; }
+    .hdr-title{ font-size:22px; }
+    .chips{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <p class="kicker">FIELD QUOTE PAD</p>
+    <div class="hdr-top">
+      <h1 class="hdr-title">현장 빠른 견적 계산기</h1>
+      <button type="button" class="hdr-reset" id="resetBtn">↺ 초기화</button>
+    </div>
+    <div class="brand">
+      <span class="brand-chip" id="brandChip">가람테크</span>
+      <span class="brand-note" id="brandNote">TV · CCTV 정찰제</span>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="품목 선택"></nav>
+  </header>
+
+  <div class="cols">
+    <main class="panel" id="panel" aria-live="off"></main>
+    <aside class="side">
+      <section class="qcard">
+        <div class="qcard-hd">
+          <span class="qcard-t">고객 안내 문구</span>
+          <button type="button" class="qcard-copy" id="copyBtn2">복사</button>
+        </div>
+        <pre class="qcard-body" id="quoteText"></pre>
+        <p class="qcard-hint">카카오톡·문자에 붙여넣기 · 문구를 길게 눌러도 복사됩니다</p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="dock-sum">
+      <div class="dock-lbl">TOTAL · 합계</div>
+      <div class="dock-num" id="dockNum"><span id="totalNum">0</span><span class="dock-won">원</span></div>
+      <div class="dock-ledger" id="ledger">기본 0</div>
+    </div>
+    <button type="button" class="dock-btn" id="copyBtn">문구 복사</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= formats ================= */
+  function group3(str){
+    return str.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function WON(n){
+    var v = Math.round(Number(n) || 0);
+    var neg = v < 0;
+    if (neg) v = -v;
+    return (neg ? '-' : '') + group3(String(v));
+  }
+  function signed(n){
+    return (n < 0 ? '-' : '+') + WON(Math.abs(n));
+  }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function extraText(n){
+    if (!n) return '';
+    return (n < 0 ? '-' : '') + WON(Math.abs(n));
+  }
+  function qkLabel(n){
+    var a = Math.abs(n);
+    var sign = n < 0 ? '-' : '+';
+    if (a % 10000 === 0) return sign + (a / 10000) + '만';
+    return sign + WON(a);
+  }
+
+  /* ================= brands ================= */
+  var BR = {
+    garam: { name:'가람테크', phone:'010-3408-8300', note:'TV · CCTV 정찰제' },
+    edge:  { name:'엣지',     phone:'010-3204-5200', note:'안마의자 · 소파 정찰제' }
+  };
+
+  /* ================= catalog ================= */
+  var TABS = [
+    {
+      id:'tv', tab:'벽걸이TV', ico:'📺', brand:'garam',
+      groups:[
+        { key:'method', role:'base', label:'설치 방식', kind:'radio', options:function(){
+          return [
+            { v:'hole',   l:'타공' },
+            { v:'nohole', l:'무타공' }
+          ];
+        }},
+        { key:'size', role:'base', label:'TV 인치', kind:'radio', options:function(s){
+          if (s.method === 'nohole'){
+            return [
+              { v:'n65', l:'65인치 이하', p:190000 },
+              { v:'n70', l:'70인치',     p:210000 },
+              { v:'n80', l:'80인치',     p:230000 },
+              { v:'n90', l:'90인치 이상', p:340000 }
+            ];
+          }
+          return [
+            { v:'t65', l:'65인치 이하', p:90000 },
+            { v:'t70', l:'70인치',     p:110000 },
+            { v:'t80', l:'80인치',     p:130000 }
+          ];
+        }},
+        { key:'add', role:'add', label:'추가 옵션', kind:'check', options:function(){
+          return [
+            { v:'settop', l:'셋톱·공유기 숨김', p:20000 }
+          ];
+        }}
+      ],
+      extra:{ quoteLabel:'추가금', quick:[10000, 20000, 50000], hint:'콘센트 증설·특수벽 등' },
+      discounts:[
+        { v:'thanks', l:'시공 감사', a:10000 },
+        { v:'sched',  l:'일정 맞춤', a:10000 }
+      ],
+      quote:function(s, c){
+        var br = BR[this.brand];
+        var m  = findOpt(this, s, 'method', s.method) || { l:'', p:0 };
+        var sz = findOpt(this, s, 'size', s.size) || { l:'', p:0 };
+        var L = ['[' + br.name + '] 벽걸이TV 설치 견적'];
+        L.push('· ' + m.l + ' ' + sz.l + ' - ' + WON(sz.p) + '원');
+        if (s.add.indexOf('settop') >= 0) L.push('· 셋톱·공유기 숨김 +20,000원');
+        if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
+        this.discounts.forEach(function(d){
+          if (s.disc.indexOf(d.v) >= 0) L.push('· ' + d.l + ' -' + WON(d.a) + '원');
+        });
+        L.push('합계 ' + WON(c.total) + '원');
+        if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
+        L.push(br.name + ' ' + br.phone);
+        return L.join('\n');
+      }
+    },
+
+    {
+      id:'move', tab:'TV이전', ico:'🚚', brand:'garam',
+      groups:[
+        { key:'size', role:'base', label:'TV 크기 (기본 세대 내)', kind:'radio',
+          hint:'90인치 이상은 전화 문의', options:function(){
+          return [
+            { v:'m65', l:'65인치 이하', p:150000 },
+            { v:'m70', l:'70인치',     p:170000 },
+            { v:'m85', l:'80~85인치',  p:220000 }
+          ];
+        }},
+        { key:'dist', role:'add', label:'이동 거리', kind:'radio', options:function(){
+          return [
+            { v:'d0',  l:'세대 내',   p:0 },
+            { v:'d5',  l:'5km 이내',  p:20000 },
+            { v:'d10', l:'5~10km',   p:40000 },
+            { v:'d15', l:'10~15km',  p:60000 },
+            { v:'d20', l:'15~20km',  p:80000 },
+            { v:'d25', l:'20~25km',  p:100000 },
+            { v:'d30', l:'25~30km',  p:120000 }
+          ];
+        }},
+        { key:'re', role:'add', label:'재설치 방식', kind:'radio', options:function(){
+          return [
+            { v:'none',     l:'재설치 없음',  p:0 },
+            { v:'rehole',   l:'타공 재설치',   p:50000 },
+            { v:'renohole', l:'무타공 재설치', p:150000 }
+          ];
+        }},
+        { key:'add', role:'add', label:'추가 옵션', kind:'check', options:function(){
+          return [
+            { v:'settop', l:'셋톱·공유기 숨김', p:20000 }
+          ];
+        }}
+      ],
+      extra:{ quoteLabel:'추가금', quick:[10000, 20000, 50000], hint:'사다리차·특수벽 등' },
+      discounts:[
+        { v:'thanks', l:'시공 감사',     a:10000 },
+        { v:'sched',  l:'업체 일정 맞춤', a:10000 }
+      ],
+      quote:function(s, c){
+        var br = BR[this.brand];
+        var sz = findOpt(this, s, 'size', s.size) || { l:'', p:0 };
+        var d  = findOpt(this, s, 'dist', s.dist) || { l:'', p:0 };
+        var re = findOpt(this, s, 're', s.re)     || { l:'', p:0 };
+        var L = ['[' + br.name + '] TV 이전설치 견적'];
+        L.push('· ' + sz.l + ' 기본(세대 내) - ' + WON(sz.p) + '원');
+        if (d.p)  L.push('· 이동 거리 ' + d.l + ' +' + WON(d.p) + '원');
+        if (re.p) L.push('· ' + re.l + ' +' + WON(re.p) + '원');
+        if (s.add.indexOf('settop') >= 0) L.push('· 셋톱·공유기 숨김 +20,000원');
+        if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
+        this.discounts.forEach(function(x){
+          if (s.disc.indexOf(x.v) >= 0) L.push('· ' + x.l + ' -' + WON(x.a) + '원');
+        });
+        L.push('합계 ' + WON(c.total) + '원');
+        if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
+        L.push(br.name + ' ' + br.phone);
+        return L.join('\n');
+      }
+    },
+
+    {
+      id:'cctv', tab:'CCTV', ico:'📹', brand:'garam',
+      groups:[
+        { key:'pkg', role:'base', label:'패키지', kind:'radio', options:function(){
+          return [
+            { v:'c2',     l:'2대 패키지',    p:490000 },
+            { v:'c4',     l:'4대+DVR',       p:790000 },
+            { v:'repair', l:'단품 수리·점검', p:90000 }
+          ];
+        }}
+      ],
+      extra:{ quoteLabel:'추가금', quick:[50000, 100000, -10000], hint:'대수 추가·배선 난이도 등' },
+      discounts:[],
+      quote:function(s, c){
+        var br = BR[this.brand];
+        var pkg = findOpt(this, s, 'pkg', s.pkg) || { l:'', p:0 };
+        var head = (s.pkg === 'repair') ? 'CCTV 수리·점검 견적' : 'CCTV 설치 견적';
+        var L = ['[' + br.name + '] ' + head];
+        L.push('· ' + pkg.l + ' - ' + WON(pkg.p) + '원');
+        if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
+        L.push('합계 ' + WON(c.total) + '원');
+        if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
+        L.push(br.name + ' ' + br.phone);
+        return L.join('\n');
+      }
+    },
+
+    {
+      id:'chair', tab:'안마의자', ico:'🪑', brand:'edge',
+      groups:[
+        { key:'svc', role:'base', label:'서비스', kind:'radio', options:function(){
+          return [
+            { v:'home',    l:'이전설치 댁내(방↔거실)', p:100000 },
+            { v:'km5',     l:'이전설치 5km 이내',       p:140000 },
+            { v:'km15',    l:'이전설치 5~15km',         p:160000 },
+            { v:'wide',    l:'이전설치 광역',           p:190000 },
+            { v:'dispose', l:'폐기·수거 기본',          p:90000 }
+          ];
+        }}
+      ],
+      extra:{ quoteLabel:'계단 양중 등', quick:[20000, 40000, 50000], hint:'계단 양중·엘리베이터 없음' },
+      discounts:[
+        { v:'review', l:'후기 할인', a:10000 },
+        { v:'sched',  l:'일정 맞춤', a:10000 }
+      ],
+      quote:function(s, c){
+        var br = BR[this.brand];
+        var svc = findOpt(this, s, 'svc', s.svc) || { l:'', p:0 };
+        var head = (s.svc === 'dispose') ? '안마의자 폐기·수거 견적' : '안마의자 이전설치 견적';
+        var L = ['[' + br.name + '] ' + head];
+        L.push('· ' + svc.l + ' - ' + WON(svc.p) + '원');
+        if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
+        this.discounts.forEach(function(d){
+          if (s.disc.indexOf(d.v) >= 0) L.push('· ' + d.l + ' -' + WON(d.a) + '원');
+        });
+        L.push('합계 ' + WON(c.total) + '원');
+        if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
+        L.push(br.name + ' ' + br.phone);
+        return L.join('\n');
+      }
+    },
+
+    {
+      id:'sofa', tab:'소파수리', ico:'🛋️', brand:'edge',
+      groups:[
+        { key:'item', role:'base', label:'수리 항목', kind:'radio', options:function(){
+          return [
+            { v:'cloth',   l:'부직포 교체',  p:80000 },
+            { v:'spring',  l:'스프링 보강',  p:120000 },
+            { v:'cushion', l:'쿠션 꺼짐',    p:150000 },
+            { v:'frame',   l:'목대 프레임',  p:180000 }
+          ];
+        }}
+      ],
+      extra:{ quoteLabel:'좌석 수·난이도', quick:[30000, 50000, -10000], hint:'좌석 수·난이도 추가' },
+      discounts:[],
+      quote:function(s, c){
+        var br = BR[this.brand];
+        var it = findOpt(this, s, 'item', s.item) || { l:'', p:0 };
+        var L = ['[' + br.name + '] 소파 수리 견적'];
+        L.push('· ' + it.l + ' - ' + WON(it.p) + '원');
+        if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
+        L.push('합계 ' + WON(c.total) + '원');
+        if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
+        L.push(br.name + ' ' + br.phone);
+        return L.join('\n');
+      }
+    }
+  ];
+
+  /* ================= elements ================= */
+  var tabsEl   = document.getElementById('tabs');
+  var panelEl  = document.getElementById('panel');
+  var totalEl  = document.getElementById('totalNum');
+  var dockNum  = document.getElementById('dockNum');
+  var ledgerEl = document.getElementById('ledger');
+  var quoteEl  = document.getElementById('quoteText');
+  var brandChipEl = document.getElementById('brandChip');
+  var brandNoteEl = document.getElementById('brandNote');
+  var toastEl  = document.getElementById('toast');
+
+  /* ================= storage ================= */
+  function lsGet(k){
+    try { return window.localStorage.getItem(k); } catch(e){ return null; }
+  }
+  function lsSet(k, v){
+    try { window.localStorage.setItem(k, v); } catch(e){ /* private mode */ }
+  }
+
+  function recentList(){
+    var raw = lsGet('qc.recent');
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      if (!arr || typeof arr.length !== 'number') return [];
+      return arr.filter(function(n){ return typeof n === 'number' && n !== 0; }).slice(0, 3);
+    } catch(e){ return []; }
+  }
+  function pushRecent(n){
+    if (!n) return;
+    var list = recentList().filter(function(x){ return x !== n; });
+    list.unshift(n);
+    lsSet('qc.recent', JSON.stringify(list.slice(0, 3)));
+  }
+
+  /* ================= helpers ================= */
+  function tabById(id){
+    for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i];
+    return null;
+  }
+  function groupOf(tab, key){
+    for (var i = 0; i < tab.groups.length; i++) if (tab.groups[i].key === key) return tab.groups[i];
+    return null;
+  }
+  function resolve(g, s){
+    return (typeof g.options === 'function') ? g.options(s) : g.options;
+  }
+  function findOpt(tab, s, gkey, v){
+    var g = groupOf(tab, gkey);
+    if (!g) return null;
+    var opts = resolve(g, s);
+    for (var i = 0; i < opts.length; i++) if (opts[i].v === v) return opts[i];
+    return null;
+  }
+  function defaultState(tab){
+    var s = { extra:0, disc:[] };
+    tab.groups.forEach(function(g){
+      var opts = resolve(g, s);
+      if (g.kind === 'check') s[g.key] = [];
+      else s[g.key] = opts.length ? opts[0].v : null;
+    });
+    return s;
+  }
+  function syncRadios(tab, s){
+    tab.groups.forEach(function(g){
+      if (g.kind !== 'radio') return;
+      var opts = resolve(g, s);
+      var ok = false;
+      for (var i = 0; i < opts.length; i++) if (opts[i].v === s[g.key]) ok = true;
+      if (!ok) s[g.key] = opts.length ? opts[0].v : null;
+    });
+  }
+
+  /* ================= state ================= */
+  var cur = 'tv';
+  var savedTab = lsGet('qc.tab');
+  if (savedTab && tabById(savedTab)) cur = savedTab;
+
+  var state = {};
+  TABS.forEach(function(t){ state[t.id] = defaultState(t); });
+
+  /* ================= compute ================= */
+  function compute(tab, s){
+    var base = 0, added = 0;
+    tab.groups.forEach(function(g){
+      if (g.kind === 'radio'){
+        var o = findOpt(tab, s, g.key, s[g.key]);
+        if (o && o.p){
+          if (g.role === 'base') base += o.p; else added += o.p;
+        }
+      } else {
+        var sel = s[g.key] || [];
+        var opts = resolve(g, s);
+        sel.forEach(function(v){
+          for (var i = 0; i < opts.length; i++){
+            if (opts[i].v === v && opts[i].p) added += opts[i].p;
+          }
+        });
+      }
+    });
+    var extra = Number(s.extra) || 0;
+    var disc = 0;
+    (tab.discounts || []).forEach(function(d){
+      if (s.disc.indexOf(d.v) >= 0) disc += d.a;
+    });
+    var total = base + added + extra - disc;
+    if (total < 0) total = 0;
+    return { base:base, added:added, extra:extra, disc:disc, total:Math.round(total) };
+  }
+
+  /* ================= render ================= */
+  function chipsHTML(g, s, opts){
+    return opts.map(function(o){
+      var on = (g.kind === 'check')
+        ? (s[g.key] || []).indexOf(o.v) >= 0
+        : s[g.key] === o.v;
+      var price = o.p ? '<span class="chip-p">' + WON(o.p) + '</span>' : '';
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '"' +
+        ' data-g="' + g.key + '" data-v="' + o.v + '" data-kind="' + g.kind + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="chip-lb">' + o.l + '</span>' + price + '</button>';
+    }).join('');
+  }
+
+  function groupHTML(tab, g, s, no){
+    var opts = resolve(g, s);
+    var hint = g.hint ? g.hint : (g.kind === 'check' ? '복수 선택' : '');
+    var head = '<div class="grp-hd"><span class="grp-no">' + no + '</span>' +
+      '<span class="grp-lb">' + g.label + '</span>' +
+      (hint ? '<span class="grp-hint">' + hint + '</span>' : '') + '</div>';
+    return '<section class="grp">' + head + '<div class="chips">' + chipsHTML(g, s, opts) + '</div></section>';
+  }
+
+  function extraHTML(tab, s, no){
+    var ex = tab.extra;
+    var quick = ex.quick.map(function(n){
+      return '<button type="button" class="qk" data-add="' + n + '">' + qkLabel(n) + '</button>';
+    }).join('');
+    var recents = recentList().filter(function(n){ return n != s.extra; });
+    var recentRow = recents.length
+      ? '<div class="qk-row qk-row-recent">' + recents.map(function(n){
+          return '<button type="button" class="qk qk-recent" data-set="' + n + '">최근 ' + WON(n) + '</button>';
+        }).join('') + '</div>'
+      : '';
+    return '<section class="grp">' +
+      '<div class="grp-hd"><span class="grp-no">' + no + '</span>' +
+      '<span class="grp-lb">추가금</span>' +
+      '<span class="grp-hint">' + ex.hint + '</span></div>' +
+      '<div class="qk-row">' + quick + '</div>' +
+      recentRow +
+      '<div class="ex-field">' +
+        '<input class="ex-input" id="extraInput" type="text" inputmode="numeric" autocomplete="off"' +
+        ' placeholder="0" aria-label="추가금 직접 입력" value="' + extraText(s.extra) + '">' +
+        '<span class="ex-won">원</span>' +
+        '<button type="button" class="ex-clr" data-clearextra="1" aria-label="추가금 지우기">✕</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function discHTML(tab, s, no){
+    var list = tab.discounts || [];
+    if (!list.length) return '';
+    var chips = list.map(function(d){
+      var on = s.disc.indexOf(d.v) >= 0;
+      return '<button type="button" class="chip chip-disc' + (on ? ' on' : '') + '"' +
+        ' data-disc="' + d.v + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="chip-lb">' + d.l + '</span>' +
+        '<span class="chip-p">-' + WON(d.a) + '</span></button>';
+    }).join('');
+    return '<section class="grp">' +
+      '<div class="grp-hd"><span class="grp-no">' + no + '</span>' +
+      '<span class="grp-lb">할인</span><span class="grp-hint">중복 선택 가능</span></div>' +
+      '<div class="chips">' + chips + '</div></section>';
+  }
+
+  function renderPanel(){
+    var tab = tabById(cur), s = state[cur];
+    var html = '';
+    tab.groups.forEach(function(g, i){
+      html += groupHTML(tab, g, s, pad2(i + 1));
+    });
+    html += extraHTML(tab, s, pad2(tab.groups.length + 1));
+    html += discHTML(tab, s, pad2(tab.groups.length + 2));
+    panelEl.innerHTML = html;
+  }
+
+  function renderChrome(){
+    var tab = tabById(cur), br = BR[tab.brand];
+    document.documentElement.setAttribute('data-brand', tab.brand);
+    brandChipEl.textContent = br.name;
+    brandNoteEl.textContent = br.note + ' · ' + br.phone;
+    for (var i = 0; i < tabsEl.children.length; i++){
+      var b = tabsEl.children[i];
+      var on = b.getAttribute('data-tab') === cur;
+      if (on) b.classList.add('on'); else b.classList.remove('on');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  var lastTotal = -1;
+  function update(pop){
+    var tab = tabById(cur), s = state[cur];
+    var c = compute(tab, s);
+    totalEl.textContent = WON(c.total);
+    if (pop && c.total !== lastTotal && dockNum){
+      dockNum.classList.remove('pop');
+      void dockNum.offsetWidth;
+      dockNum.classList.add('pop');
+    }
+    lastTotal = c.total;
+
+    var parts = ['기본 ' + WON(c.base)];
+    var addAll = c.added + c.extra;
+    if (addAll) parts.push('추가 ' + WON(addAll));
+    if (c.disc) parts.push('할인 -' + WON(c.disc));
+    ledgerEl.textContent = parts.join('  ·  ');
+
+    quoteEl.textContent = tab.quote(s, c);
+  }
+
+  function draw(){
+    renderChrome();
+    renderPanel();
+    update(true);
+  }
+
+  /* ================= tabs ================= */
+  tabsEl.innerHTML = TABS.map(function(t){
+    return '<button type="button" class="tab" role="tab" data-tab="' + t.id + '"' +
+      ' aria-selected="false"><span class="tab-ico">' + t.ico + '</span>' +
+      '<span class="tab-txt">' + t.tab + '</span></button>';
+  }).join('');
+
+  tabsEl.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.tab') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-tab');
+    if (!id || id === cur) return;
+    cur = id;
+    lsSet('qc.tab', cur);
+    draw();
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+  });
+
+  /* ================= panel interactions ================= */
+  panelEl.addEventListener('click', function(e){
+    var t = e.target;
+    var chip = t.closest ? t.closest('.chip[data-g]') : null;
+    if (chip){
+      var gk = chip.getAttribute('data-g');
+      var v  = chip.getAttribute('data-v');
+      var kind = chip.getAttribute('data-kind');
+      var s = state[cur];
+      var tab = tabById(cur);
+      var g = groupOf(tab, gk);
+      if (!g) return;
+      if (kind === 'check'){
+        var idx = s[gk].indexOf(v);
+        if (idx >= 0) s[gk].splice(idx, 1); else s[gk].push(v);
+      } else {
+        s[gk] = v;
+        syncRadios(tab, s);
+      }
+      renderPanel();
+      update(true);
+      return;
+    }
+
+    var dchip = t.closest ? t.closest('.chip[data-disc]') : null;
+    if (dchip){
+      var dv = dchip.getAttribute('data-disc');
+      var ds = state[cur];
+      var di = ds.disc.indexOf(dv);
+      if (di >= 0) ds.disc.splice(di, 1); else ds.disc.push(dv);
+      renderPanel();
+      update(true);
+      return;
+    }
+
+    var addBtn = t.closest ? t.closest('[data-add]') : null;
+    if (addBtn){
+      var amount = parseInt(addBtn.getAttribute('data-add'), 10) || 0;
+      state[cur].extra = (Number(state[cur].extra) || 0) + amount;
+      renderPanel();
+      update(true);
+      return;
+    }
+
+    var setBtn = t.closest ? t.closest('[data-set]') : null;
+    if (setBtn){
+      state[cur].extra = parseInt(setBtn.getAttribute('data-set'), 10) || 0;
+      renderPanel();
+      update(true);
+      return;
+    }
+
+    var clr = t.closest ? t.closest('[data-clearextra]') : null;
+    if (clr){
+      state[cur].extra = 0;
+      renderPanel();
+      update(true);
+      return;
+    }
+  });
+
+  panelEl.addEventListener('input', function(e){
+    if (!e.target || e.target.id !== 'extraInput') return;
+    var raw = String(e.target.value || '');
+    var neg = raw.charAt(0) === '-';
+    var digits = raw.replace(/[^0-9]/g, '');
+    var n = parseInt(digits, 10);
+    if (isNaN(n)) n = 0;
+    state[cur].extra = neg ? -n : n;
+    update(false);
+  });
+
+  panelEl.addEventListener('focusout', function(e){
+    if (!e.target || e.target.id !== 'extraInput') return;
+    var s = state[cur];
+    e.target.value = extraText(s.extra);
+  });
+
+  /* ================= reset ================= */
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    state[cur] = defaultState(tabById(cur));
+    renderPanel();
+    update(true);
+    showToast('이 항목 초기화했어요');
+  });
+
+  /* ================= toast ================= */
+  var toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      toastEl.classList.remove('show');
+    }, 1700);
+  }
+
+  /* ================= copy ================= */
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = '0';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch(err){
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function selectQuoteText(){
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(quoteEl);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch(e){ /* ignore */ }
+  }
+
+  function copyQuote(){
+    var text = quoteEl.textContent || '';
+    if (!text) return;
+    var done = false;
+    var timer = null;
+
+    var succeed = function(){
+      done = true;
+      if (timer) clearTimeout(timer);
+      showToast('복사 완료!');
+      pushRecent(state[cur].extra);
+    };
+    var fail = function(){
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      try { quoteEl.scrollIntoView({ block:'center' }); } catch(err){}
+      selectQuoteText();
+      showToast('문구를 길게 눌러 복사해 주세요');
+    };
+    var tryFallback = function(){
+      if (done) return;
+      if (fallbackCopy(text)) succeed(); else fail();
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      timer = setTimeout(tryFallback, 800);
+      try {
+        navigator.clipboard.writeText(text).then(succeed, tryFallback);
+      } catch(err){
+        tryFallback();
+      }
+    } else {
+      tryFallback();
+    }
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', copyQuote);
+  document.getElementById('copyBtn2').addEventListener('click', copyQuote);
+
+  /* ================= boot ================= */
+  draw();
+})();
+</script>
+</body>
+</html>
