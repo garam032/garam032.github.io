@@ -341,6 +341,13 @@ body{
 
   function enc(s){ return encodeURIComponent(s); }
 
+  // 받침에 따라 조사를 고른다 (카카오맵으로 / 네이버지도로)
+  function josa(word, withBatchim, withoutBatchim){
+    var c = word.charCodeAt(word.length - 1) - 0xAC00;
+    if(c < 0 || c > 11171) return word + withoutBatchim;
+    return word + (c % 28 ? withBatchim : withoutBatchim);
+  }
+
   var NAV = {
     naver: {
       label: '네이버지도',
@@ -497,7 +504,7 @@ body{
       else localStorage.setItem(KEY, v);
     }catch(err){ /* 저장이 막혀도 이번 화면은 동작 */ }
     paintDefault();
-    toast(v === 'ask' ? '선택화면 유지로 저장했어요' : NAV[v].label + '로 저장했어요');
+    toast(v === 'ask' ? '선택화면 유지로 저장했어요' : josa(NAV[v].label, '으로', '로') + ' 저장했어요');
   });
 
   /* ---------- 주소 복사 ---------- */
@@ -570,7 +577,7 @@ body{
   var cur = readDefault();
 
   // 확인용: 공개 주소만 담김 (점검·검증에서 그대로 읽어 쓴다)
-  window.officeNav = { dest: DEST, nav: NAV, defaultNav: cur, platform: platform() };
+  window.officeNav = { dest: DEST, nav: NAV, defaultNav: cur, platform: platform(), launch: launch, retry: showRetry };
 
   paintDefault();
 
