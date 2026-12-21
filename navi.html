@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="주소 붙여넣기 원클릭 내비 — 주소를 붙여넣고 티맵 · 카카오맵 · 네이버지도로 바로 길안내">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1E262B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F12" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="주소 내비">
+<meta name="application-name" content="주소 붙여넣기 내비">
+<link rel="manifest" href="navi.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="navi-icon-192.png">
+<link rel="apple-touch-icon" href="navi-icon-192.png">
+<title>주소 붙여넣기 내비</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --bg:#EEF1F0; --card:#FFFFFF; --line:#DDE2E0; --ink:#12191C; --ink2:#5A666B; --ink3:#93A0A4;
+  --hero:#1E262B; --hero-ink:#FFFFFF; --hero-ink2:rgba(255,255,255,.62); --hero-chip:rgba(255,255,255,.10);
+  --hero-field:#FFFFFF; --field-ink:#12191C; --field-ph:#8D989C; --field-line:rgba(20,30,35,.06); --field-clear:#5A666B;
+  --go:#1D5FD6; --go-ink:#FFFFFF;
+  --naver:#03C75A; --naver-ink:#FFFFFF;
+  --kakao:#FEE500; --kakao-ink:#1A1500;
+  --tmap:#1F5BF0; --tmap-ink:#FFFFFF;
+  --green:#0E7C5A; --green-soft:#E6F3EC;
+  --shadow:0 1px 2px rgba(16,24,28,.05), 0 8px 20px -16px rgba(16,24,28,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B0F12; --card:#151B1F; --line:#252E34; --ink:#EDF2F4; --ink2:#93A1A8; --ink3:#6E7B81;
+    --hero:#161D22; --hero-ink:#F3F7F9; --hero-ink2:rgba(243,247,249,.60); --hero-chip:rgba(255,255,255,.07);
+    --hero-field:#0E1418; --field-ink:#EDF2F4; --field-ph:#6F7C82; --field-line:rgba(255,255,255,.08); --field-clear:#94A2A9;
+    --go:#8FB4FF; --go-ink:#0B0F12;
+    --kakao:#F5DC00; --kakao-ink:#191400;
+    --green:#6FD3AE; --green-soft:rgba(14,124,90,.18);
+    --shadow:0 1px 0 rgba(0,0,0,.4);
+  }
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; font-family:var(--font); color:var(--ink); background-color:var(--bg);
+  background-image:radial-gradient(140% 50% at 50% -10%, rgba(29,95,214,.05) 0%, transparent 60%);
+  background-repeat:no-repeat; min-height:100vh;
+  -webkit-tap-highlight-color:transparent;
+  font-feature-settings:'ss01' on;
+}
+.wrap{ max-width:520px; margin:0 auto; padding:12px 12px calc(34px + env(safe-area-inset-bottom)); }
+
+/* ---------- 상단: 주소 입력 ---------- */
+.hero{
+  position:relative; overflow:hidden;
+  background:var(--hero); color:var(--hero-ink);
+  border-radius:22px; padding:15px 15px 14px;
+  box-shadow:0 16px 36px -26px rgba(8,16,22,.85), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.hero::after{
+  content:''; position:absolute; inset:auto -26% -72% -26%; height:210px; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,255,255,.06), transparent);
+}
+.hero .top{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; font-weight:800; letter-spacing:.02em;
+  color:var(--hero-ink2); background:var(--hero-chip); border-radius:999px; padding:4px 9px;
+}
+.badge .pulse{ width:6px; height:6px; border-radius:50%; background:#4C8DFF; box-shadow:0 0 0 3px rgba(76,141,255,.22); }
+.hero h1{ margin:0; font-size:25px; line-height:1.16; font-weight:800; letter-spacing:-.035em; }
+.hero .sub{ margin:6px 0 12px; font-size:12.5px; line-height:1.55; color:var(--hero-ink2); }
+.hero .sub b{ color:var(--hero-ink); font-weight:700; }
+
+.addrfield{ display:flex; align-items:center; gap:6px; position:relative; z-index:1; }
+.addrfield input{
+  flex:1; min-width:0; height:52px; padding:0 12px; border-radius:12px;
+  font:inherit; font-size:16px; font-weight:700; letter-spacing:-.01em;
+  color:var(--field-ink); background:var(--hero-field);
+  border:0; box-shadow:inset 0 0 0 1px var(--field-line); outline:none;
+  -webkit-appearance:none; appearance:none;
+}
+.addrfield input::placeholder{ color:var(--field-ph); font-weight:600; font-size:14px; }
+.addrfield input:focus{ box-shadow:inset 0 0 0 2px var(--go); }
+.fbtn{
+  flex:none; height:52px; padding:0 11px; border-radius:12px; cursor:pointer;
+  -webkit-appearance:none; appearance:none; font:inherit;
+  font-size:12px; font-weight:800; letter-spacing:-.01em; white-space:nowrap;
+  color:var(--hero-ink); background:var(--hero-chip); border:1px solid rgba(255,255,255,.14);
+  transition:transform .1s, background .15s;
+}
+.fbtn:active{ transform:scale(.96); }
+.fbtn.x{ width:42px; padding:0; font-size:14px; }
+.fbtn.x[hidden]{ display:none; }
+.tohint{
+  position:relative; z-index:1;
+  margin:8px 0 0; min-height:17px; font-size:11.5px; font-weight:600; line-height:1.5;
+  color:var(--hero-ink2); overflow-wrap:anywhere;
+}
+.tohint.on{ color:#9CC0FF; }
+
+/* ---------- 구역 제목 ---------- */
+.sec-h{ display:flex; align-items:center; gap:7px; padding:18px 4px 8px; }
+.sec-h h2{ margin:0; font-size:13.5px; font-weight:800; letter-spacing:-.01em; }
+.sec-h .n{ margin-left:auto; font-size:11px; font-weight:700; color:var(--ink3); max-width:60%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ---------- 내비 버튼 ---------- */
+.navs{ display:grid; gap:9px; }
+.navbtn{
+  display:flex; align-items:center; gap:11px; width:100%;
+  min-height:62px; padding:9px 13px 9px 11px;
+  border:0; border-radius:16px; cursor:pointer; text-align:left;
+  -webkit-appearance:none; appearance:none;
+  font:inherit; color:#fff; background:var(--naver);
+  box-shadow:var(--shadow);
+  transition:transform .1s, filter .15s;
+}
+.navbtn:active{ transform:scale(.985); }
+.navbtn .ic{
+  flex:none; width:40px; height:40px; border-radius:12px;
+  display:grid; place-items:center; background:rgba(255,255,255,.20);
+}
+.navbtn .ic svg{ width:22px; height:22px; display:block; }
+.navbtn .tx{ flex:1; min-width:0; }
+.navbtn .nm{ display:block; font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1.2; }
+.navbtn .sb{ display:block; margin-top:3px; font-size:11.5px; font-weight:600; line-height:1.25; opacity:.85; }
+.navbtn .arw{ flex:none; font-size:17px; font-weight:700; opacity:.8; }
+
+.navbtn[data-nav="naver"]{ background:var(--naver); color:var(--naver-ink); }
+.navbtn[data-nav="kakao"]{ background:var(--kakao); color:var(--kakao-ink); }
+.navbtn[data-nav="kakao"] .ic{ background:rgba(26,21,0,.10); }
+.navbtn[data-nav="kakao"] .sb{ opacity:.72; }
+.navbtn[data-nav="tmap"]{ background:var(--tmap); color:var(--tmap-ink); }
+
+/* ---------- 최근 주소 ---------- */
+.recent{ display:grid; gap:7px; }
+.recent .empty{
+  margin:0; padding:13px 14px; border:1px dashed var(--line); border-radius:13px;
+  font-size:12px; line-height:1.55; color:var(--ink2); text-align:center; background:var(--card);
+}
+.ritem{
+  display:flex; align-items:center; gap:4px;
+  background:var(--card); border:1px solid var(--line); border-radius:13px;
+  padding:4px 5px 4px 10px; box-shadow:var(--shadow);
+}
+.rbtn{
+  flex:1; min-width:0; min-height:44px; display:flex; align-items:center; gap:7px;
+  border:0; background:transparent; padding:0; cursor:pointer; text-align:left;
+  -webkit-appearance:none; appearance:none; font:inherit;
+  font-size:13.5px; font-weight:700; letter-spacing:-.01em; color:var(--ink);
+}
+.rbtn .pin{ flex:none; font-size:14px; line-height:1; }
+.rbtn .txt{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rbtn:active{ opacity:.7; }
+.rdel{
+  flex:none; width:40px; height:40px; border:0; border-radius:10px; background:transparent;
+  color:var(--ink3); font:inherit; font-size:13px; cursor:pointer; line-height:1;
+}
+.rdel:active{ background:var(--bg); }
+
+/* ---------- 아래 안내 ---------- */
+.foot{ padding:18px 0 0; font-size:11.5px; line-height:1.75; color:var(--ink3); }
+.foot .office{
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:50px;
+  margin:0 0 10px; padding:0 13px; border-radius:14px; text-decoration:none;
+  background:var(--card); border:1px solid var(--line); color:var(--ink);
+  font-size:13px; font-weight:800; letter-spacing:-.01em; box-shadow:var(--shadow);
+  transition:transform .1s;
+}
+.foot .office:active{ transform:scale(.985); }
+.foot .tip{
+  margin:0 0 8px; padding:11px 13px; border-radius:12px;
+  background:var(--card); border:1px solid var(--line); color:var(--ink2); line-height:1.65;
+}
+.foot .tip b{ color:var(--ink); font-weight:700; }
+.foot .last{ padding:2px 4px 0; margin:0; }
+
+/* ---------- 재시도 시트 ---------- */
+.sheet{ position:fixed; inset:0; z-index:90; display:flex; align-items:flex-end; justify-content:center; }
+.sheet[hidden]{ display:none; }
+.sheet .bd{ position:absolute; inset:0; background:rgba(8,14,18,.5); }
+.sheet .in{
+  position:relative; width:100%; max-width:520px; background:var(--card);
+  border-radius:20px 20px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+}
+.sheet h3{ margin:0 0 5px; font-size:15px; font-weight:800; letter-spacing:-.02em; }
+.sheet p{ margin:0 0 12px; font-size:12.5px; line-height:1.6; color:var(--ink2); }
+.sheet .row{ display:grid; gap:7px; }
+.sheet .row button, .sheet .row a{
+  display:grid; place-items:center; min-height:48px; padding:0 12px; border-radius:12px;
+  font:inherit; font-size:14px; font-weight:800; text-decoration:none; cursor:pointer;
+  -webkit-appearance:none; appearance:none;
+  border:1px solid var(--line); background:var(--card); color:var(--ink);
+}
+.sheet .row .primary{ background:#12191C; color:#fff; border-color:#12191C; }
+.sheet .row .primary[data-nav="naver"]{ background:var(--naver); color:var(--naver-ink); border-color:var(--naver); }
+.sheet .row .primary[data-nav="kakao"]{ background:var(--kakao); color:var(--kakao-ink); border-color:var(--kakao); }
+.sheet .row .primary[data-nav="tmap"]{ background:var(--tmap); color:var(--tmap-ink); border-color:var(--tmap); }
+@media (prefers-color-scheme: dark){ .sheet .row .primary:not([data-nav]){ background:#EDF2F4; color:#0B0F12; border-color:#EDF2F4; } }
+
+.toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 8px); opacity:0; pointer-events:none;
+  background:#11181C; color:#fff; font-size:12.5px; font-weight:700;
+  padding:10px 15px; border-radius:999px; white-space:nowrap;
+  box-shadow:0 10px 26px -12px rgba(0,0,0,.6); z-index:95;
+  transition:opacity .16s, transform .16s; max-width:calc(100vw - 32px);
+  overflow:hidden; text-overflow:ellipsis;
+}
+.toast.on{ opacity:1; transform:translate(-50%,0); }
+
+.sr{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="top">
+      <span class="badge"><span class="pulse" aria-hidden="true"></span>주소 내비</span>
+    </div>
+    <h1>주소 붙여넣기 내비</h1>
+    <p class="sub">고객 문자에서 <b>주소만 복사해 와서</b> 붙여넣고, 아래 지도 앱을 누르면 <b>바로 길안내</b>가 열려요.</p>
+
+    <div class="addrfield">
+      <label class="sr" for="addr">목적지 주소</label>
+      <input id="addr" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="주소 붙여넣기 (예: 주안동 1342-38)">
+      <button class="fbtn" id="paste" type="button" aria-label="주소 붙여넣기">붙여넣기</button>
+      <button class="fbtn x" id="clearAddr" type="button" aria-label="주소 지우기" hidden>✕</button>
+    </div>
+    <p class="tohint" id="hint" role="status" aria-live="polite">주소를 붙여넣고 아래 지도 앱 중 하나를 누르세요.</p>
+  </header>
+
+  <div class="sec-h">
+    <h2>내비 열기</h2>
+    <span class="n" id="dest">주소 입력 전</span>
+  </div>
+  <nav class="navs" aria-label="지도 앱">
+    <button class="navbtn" type="button" data-nav="tmap" aria-label="티맵으로 길안내 열기">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3.6 6.6h8.2M7.7 6.6V19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M14.2 6.6h5.8M17.1 6.6V19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".55"/></svg>
+      </span>
+      <span class="tx"><span class="nm">티맵</span><span class="sb">주소 검색으로 티맵 길안내 열기</span></span>
+      <span class="arw" aria-hidden="true">›</span>
+    </button>
+
+    <button class="navbtn" type="button" data-nav="kakao" aria-label="카카오맵으로 길안내 열기">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.2c-4.4 0-8 2.8-8 6.2 0 2.2 1.5 4.1 3.7 5.2l-.9 3.3c-.1.4.3.7.6.5l3.9-2.6c.2 0 .4.1.7.1 4.4 0 8-2.8 8-6.2s-3.6-6.5-8-6.5Z" fill="currentColor"/></svg>
+      </span>
+      <span class="tx"><span class="nm">카카오맵 · 카카오내비</span><span class="sb">카카오맵 주소 검색으로 열기</span></span>
+      <span class="arw" aria-hidden="true">›</span>
+    </button>
+
+    <button class="navbtn" type="button" data-nav="naver" aria-label="네이버지도로 길안내 열기">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h4.6L17 13.4V4H19v16h-4.6L7 10.6V20H5V4Z" fill="currentColor"/></svg>
+      </span>
+      <span class="tx"><span class="nm">네이버지도</span><span class="sb">네이버지도 주소 검색으로 열기</span></span>
+      <span class="arw" aria-hidden="true">›</span>
+    </button>
+  </nav>
+
+  <div class="sec-h">
+    <h2>최근 주소</h2>
+    <span class="n">이 기기에만 · 최대 5개</span>
+  </div>
+  <section class="recent" id="recent" aria-label="최근 입력 주소"></section>
+
+  <footer class="foot">
+    <a class="office" href="https://garam032.github.io/office.html">🏢 사무실 (만월북로 110) — 바로 길안내</a>
+    <p class="tip"><b>홈 화면에 추가</b> — 폰 크롬에서 이 페이지를 연 뒤 <b>오른쪽 위 점 3개 메뉴 → 홈 화면에 추가</b>(삼성 인터넷은 <b>아래 메뉴 → 홈 화면에 추가</b>). 이름은 <b>주소 붙여넣기 내비</b>로 두면 됩니다.</p>
+    <p class="tip"><b>최근 주소</b> — 누르면 입력칸에 다시 담겨요. 주소는 <b>이 기기 브라우저에만</b> 저장되고 어디로도 보내지 않습니다.</p>
+    <p class="last">가람테크 · 엣지 현장용 · 검색에 노출되지 않는 페이지입니다.</p>
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="bd" data-close="1"></div>
+  <div class="in">
+    <h3 id="sheetTitle">앱이 안 열렸나요?</h3>
+    <p id="sheetNote">아래 버튼을 한 번 더 누르면 앱이 바로 열립니다. 앱이 없으면 웹 지도로 열어요.</p>
+    <div class="row" id="sheetRow"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr" id="sr" role="status" aria-live="polite"></p>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'paste_navi_recent';
+  var SS_KEY = 'paste_navi_addr';
+  var MAX_RECENT = 5;
+  var APP_LINK = 'https://garam032.github.io/navi.html';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var addrEl = $('addr'), hintEl = $('hint'), clearBtn = $('clearAddr'), pasteBtn = $('paste');
+  var destEl = $('dest'), recentEl = $('recent');
+  var sheet = $('sheet'), sheetTitle = $('sheetTitle'), sheetNote = $('sheetNote'), sheetRow = $('sheetRow');
+  var toastEl = $('toast'), srEl = $('sr');
+  var toastTimer = null, retryTimer = null;
+
+  function esc(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1900);
+  }
+
+  function platform(){
+    var ua = navigator.userAgent || '';
+    if(/Android/i.test(ua)) return 'android';
+    if(/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    return 'web';
+  }
+
+  function cleanAddress(s){
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  }
+
+  /* ---------- 최근 주소 (localStorage 에만) ---------- */
+  function readRecent(){
+    try{
+      var a = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      return a.filter(function(x){ return typeof x === 'string' && cleanAddress(x); }).slice(0, MAX_RECENT);
+    }catch(e){ return []; }
+  }
+
+  function writeRecent(arr){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0, MAX_RECENT))); }catch(e){}
+  }
+
+  function addRecent(addr){
+    var a = readRecent().filter(function(x){ return x !== addr; });
+    a.unshift(addr);
+    writeRecent(a);
+    renderRecent();
+  }
+
+  function renderRecent(){
+    var a = readRecent();
+    if(!a.length){
+      recentEl.innerHTML = '<p class="empty">아직 없어요. 주소를 넣고 지도 앱을 한 번 열면 여기에 쌓여요.</p>';
+      return;
+    }
+    recentEl.innerHTML = a.map(function(addr, i){
+      return '<div class="ritem">' +
+        '<button class="rbtn" type="button" data-recent="' + i + '" aria-label="' + esc(addr) + ' 입력칸에 담기"><span class="pin" aria-hidden="true">📍</span><span class="txt">' + esc(addr) + '</span></button>' +
+        '<button class="rdel" type="button" data-del="' + i + '" aria-label="' + esc(addr) + ' 최근 주소 지우기">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- 지도 앱 링크 ---------- */
+  function buildNav(kind, addr){
+    var q = encodeURIComponent(addr);
+    if(kind === 'naver'){
+      var webN = 'https://map.naver.com/p/search/' + q;
+      return {
+        label: '네이버지도',
+        intent: 'intent://search?query=' + q + '&appname=' + encodeURIComponent(APP_LINK) +
+                '#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=' +
+                encodeURIComponent(webN) + ';end',
+        scheme: 'nmap://search?query=' + q + '&appname=' + encodeURIComponent(APP_LINK),
+        web: webN,
+        webLabel: '네이버지도 웹으로 열기'
+      };
+    }
+    if(kind === 'kakao'){
+      var webK = 'https://map.kakao.com/link/search/' + q;
+      return {
+        label: '카카오맵',
+        intent: 'intent://search?q=' + q +
+                '#Intent;scheme=kakaomap;package=net.daum.android.map;S.browser_fallback_url=' +
+                encodeURIComponent(webK) + ';end',
+        scheme: 'kakaomap://search?q=' + q,
+        web: webK,
+        webLabel: '카카오맵 웹으로 열기'
+      };
+    }
+    var webT = 'https://map.naver.com/p/search/' + q;
+    return {
+      label: '티맵',
+      intent: 'intent://search?name=' + q +
+              '#Intent;scheme=tmap;package=com.skt.tmap.ku;S.browser_fallback_url=' +
+              encodeURIComponent(webT) + ';end',
+      scheme: 'tmap://search?name=' + q,
+      web: webT,
+      webLabel: '웹 지도(네이버지도)로 열기'
+    };
+  }
+
+  function refresh(){
+    var addr = cleanAddress(addrEl.value);
+    clearBtn.hidden = !addrEl.value;
+    if(!addr){
+      hintEl.className = 'tohint';
+      hintEl.textContent = '주소를 붙여넣고 아래 지도 앱 중 하나를 누르세요.';
+      destEl.textContent = '주소 입력 전';
+    } else {
+      hintEl.className = 'tohint on';
+      hintEl.textContent = '→ "' + addr + '" 검색으로 열립니다.';
+      destEl.textContent = addr;
+    }
+    try{
+      if(addr) sessionStorage.setItem(SS_KEY, addr);
+      else sessionStorage.removeItem(SS_KEY);
+    }catch(e){}
+    window.pasteNavi.address = addr;
+  }
+
+  /* ---------- 실행 ---------- */
+  function launch(kind){
+    var addr = cleanAddress(addrEl.value);
+    if(!addr){
+      toast('주소를 먼저 붙여넣어 주세요');
+      try{ addrEl.focus(); }catch(e){}
+      return false;
+    }
+    if(addrEl.value !== addr){ addrEl.value = addr; refresh(); }
+    addRecent(addr);
+
+    var n = buildNav(kind, addr);
+    hideSheet();
+    srEl.textContent = n.label + '로 "' + addr + '" 검색을 엽니다.';
+    window.pasteNavi.last = { kind: kind, addr: addr, nav: n };
+
+    var p = platform();
+    if(p === 'android'){
+      window.location.href = n.intent;
+      armRetry(kind);
+    } else if(p === 'ios'){
+      window.location.href = n.scheme;
+      armRetry(kind);
+    } else {
+      window.open(n.web, '_blank', 'noopener');
+    }
+    return true;
+  }
+
+  function armRetry(kind){
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function(){
+      if(document.hidden) return;   // 앱이 떠서 화면을 떠났다
+      showRetry(kind);
+    }, 1300);
+  }
+
+  function showRetry(kind){
+    var addr = cleanAddress(addrEl.value);
+    var n = buildNav(kind, addr);
+    sheetTitle.textContent = n.label + ' 앱이 안 열렸나요?';
+    sheetNote.textContent = '아래 버튼을 한 번 더 누르면 앱이 열려요. 앱이 없으면 웹 지도로 여세요.';
+    sheetRow.innerHTML =
+      '<button type="button" class="primary" data-nav="' + kind + '" data-retry="1">' + n.label + ' 다시 열기</button>' +
+      '<a href="' + esc(n.web) + '" target="_blank" rel="noopener">' + esc(n.webLabel) + '</a>' +
+      '<button type="button" data-close="1">닫기</button>';
+    sheet.hidden = false;
+  }
+
+  function hideSheet(){ sheet.hidden = true; }
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ clearTimeout(retryTimer); hideSheet(); }
+  });
+
+  document.querySelectorAll('.navbtn').forEach(function(b){
+    b.addEventListener('click', function(){ launch(b.getAttribute('data-nav')); });
+  });
+
+  /* ---------- 주소 칸 ---------- */
+  addrEl.addEventListener('input', refresh);
+  addrEl.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); try{ addrEl.blur(); }catch(err){} }
+  });
+
+  clearBtn.addEventListener('click', function(){
+    addrEl.value = '';
+    refresh();
+    try{ addrEl.focus(); }catch(e){}
+    toast('주소를 지웠어요');
+  });
+
+  pasteBtn.addEventListener('click', function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(txt){
+        var a = cleanAddress(txt);
+        if(!a){ toast('클립보드에 주소가 없어요'); try{ addrEl.focus(); }catch(e){} return; }
+        addrEl.value = a;
+        refresh();
+        toast('주소를 붙여넣었어요');
+      }, function(){
+        try{ addrEl.focus(); }catch(e){}
+        toast('주소 칸을 길게 눌러 붙여넣어 주세요');
+      });
+    } else {
+      try{ addrEl.focus(); }catch(e){}
+      toast('주소 칸을 길게 눌러 붙여넣어 주세요');
+    }
+  });
+
+  /* ---------- 최근 주소 · 시트 ---------- */
+  recentEl.addEventListener('click', function(e){
+    var t = e.target;
+    var rb = t.closest ? t.closest('[data-recent]') : null;
+    if(rb){
+      var a = readRecent()[+rb.getAttribute('data-recent')];
+      if(!a) return;
+      addrEl.value = a;
+      refresh();
+      toast('입력칸에 담았어요');
+      return;
+    }
+    var dl = t.closest ? t.closest('[data-del]') : null;
+    if(dl){
+      var arr = readRecent();
+      arr.splice(+dl.getAttribute('data-del'), 1);
+      writeRecent(arr);
+      renderRecent();
+      toast('최근 주소에서 지웠어요');
+    }
+  });
+
+  sheet.addEventListener('click', function(e){
+    var t = e.target;
+    var close = t.closest ? t.closest('[data-close]') : null;
+    if(close){ hideSheet(); return; }
+    var retry = t.closest ? t.closest('[data-retry]') : null;
+    if(retry){ hideSheet(); launch(retry.getAttribute('data-nav')); return; }
+    if(t.getAttribute && t.getAttribute('data-close')) hideSheet();
+  });
+
+  /* ---------- 시작 ---------- */
+  try{
+    var saved = sessionStorage.getItem(SS_KEY);
+    if(saved) addrEl.value = cleanAddress(saved);
+  }catch(e){}
+
+  window.pasteNavi = {
+    cleanAddress: cleanAddress,
+    buildNav: buildNav,
+    launch: launch,
+    readRecent: readRecent,
+    platform: platform(),
+    address: cleanAddress(addrEl.value),
+    last: null
+  };
+
+  renderRecent();
+  refresh();
+})();
+</script>
+</body>
+</html>

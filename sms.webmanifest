@@ -1,0 +1,27 @@
+{
+  "name": "현장 원클릭 문자판",
+  "short_name": "현장 문자",
+  "description": "방문 안내 · 작업 완료 계좌 안내 · 견적 링크 문자를 원클릭으로",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./sms.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E262B",
+  "theme_color": "#1E262B",
+  "icons": [
+    {
+      "src": "sms-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "sms-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

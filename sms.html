@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="현장 원클릭 문자판 — 방문 안내 · 계좌 안내 · 견적 링크 문자 한 번에">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1E262B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0F12" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="현장 문자">
+<meta name="application-name" content="현장 원클릭 문자판">
+<link rel="manifest" href="sms.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="sms-icon-192.png">
+<link rel="apple-touch-icon" href="sms-icon-192.png">
+<title>현장 원클릭 문자판</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --bg:#EEF1F0; --card:#FFFFFF; --line:#DDE2E0; --ink:#12191C; --ink2:#5A666B; --ink3:#93A0A4;
+  --hero:#1E262B; --hero-ink:#FFFFFF; --hero-ink2:rgba(255,255,255,.62); --hero-chip:rgba(255,255,255,.10);
+  --hero-field:#FFFFFF; --field-ink:#12191C; --field-ph:#8D989C; --field-line:rgba(20,30,35,.06); --field-clear:#5A666B;
+  --preview:#F4F6F5; --preview-ink:#2B3438;
+  --go:#1D5FD6; --go-ink:#FFFFFF;
+  --green:#0E7C5A; --green-soft:#E6F3EC;
+  --shadow:0 1px 2px rgba(16,24,28,.05), 0 8px 20px -16px rgba(16,24,28,.35);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B0F12; --card:#151B1F; --line:#252E34; --ink:#EDF2F4; --ink2:#93A1A8; --ink3:#6E7B81;
+    --hero:#161D22; --hero-ink:#F3F7F9; --hero-ink2:rgba(243,247,249,.60); --hero-chip:rgba(255,255,255,.07);
+    --hero-field:#0E1418; --field-ink:#EDF2F4; --field-ph:#6F7C82; --field-line:rgba(255,255,255,.08); --field-clear:#94A2A9;
+    --preview:#0F1519; --preview-ink:#CBD6DA;
+    --go:#8FB4FF; --go-ink:#0B0F12;
+    --green:#6FD3AE; --green-soft:rgba(14,124,90,.18);
+    --shadow:0 1px 0 rgba(0,0,0,.4);
+  }
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; font-family:var(--font); color:var(--ink); background-color:var(--bg);
+  background-image:radial-gradient(140% 50% at 50% -10%, rgba(29,95,214,.05) 0%, transparent 60%);
+  background-repeat:no-repeat; min-height:100vh;
+  -webkit-tap-highlight-color:transparent;
+  font-feature-settings:'ss01' on;
+}
+.wrap{ max-width:520px; margin:0 auto; padding:12px 12px calc(34px + env(safe-area-inset-bottom)); }
+
+/* ---------- 상단: 받는 번호 ---------- */
+.hero{
+  position:relative; overflow:hidden;
+  background:var(--hero); color:var(--hero-ink);
+  border-radius:22px; padding:15px 15px 14px;
+  box-shadow:0 16px 36px -26px rgba(8,16,22,.85), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.hero::after{
+  content:''; position:absolute; inset:auto -26% -72% -26%; height:210px; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(255,255,255,.06), transparent);
+}
+.hero .top{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; font-weight:800; letter-spacing:.02em;
+  color:var(--hero-ink2); background:var(--hero-chip); border-radius:999px; padding:4px 9px;
+}
+.badge .pulse{ width:6px; height:6px; border-radius:50%; background:#4C8DFF; box-shadow:0 0 0 3px rgba(76,141,255,.22); }
+.hero h1{ margin:0; font-size:25px; line-height:1.16; font-weight:800; letter-spacing:-.035em; }
+.hero .sub{ margin:6px 0 12px; font-size:12.5px; line-height:1.55; color:var(--hero-ink2); }
+.hero .sub b{ color:var(--hero-ink); font-weight:700; }
+
+.tofield{ display:flex; align-items:center; gap:6px; position:relative; z-index:1; }
+.tofield input{
+  flex:1; min-width:0; height:48px; padding:0 12px; border-radius:12px;
+  font:inherit; font-size:16px; font-weight:700; letter-spacing:-.01em;
+  color:var(--field-ink); background:var(--hero-field);
+  border:0; box-shadow:inset 0 0 0 1px var(--field-line); outline:none;
+  -webkit-appearance:none; appearance:none;
+}
+.tofield input::placeholder{ color:var(--field-ph); font-weight:600; font-size:14px; }
+.tofield input:focus{ box-shadow:inset 0 0 0 2px var(--go); }
+.fbtn{
+  flex:none; height:48px; padding:0 11px; border-radius:12px; cursor:pointer;
+  -webkit-appearance:none; appearance:none; font:inherit;
+  font-size:12px; font-weight:800; letter-spacing:-.01em; white-space:nowrap;
+  color:var(--hero-ink); background:var(--hero-chip); border:1px solid rgba(255,255,255,.14);
+  transition:transform .1s, background .15s;
+}
+.fbtn:active{ transform:scale(.96); }
+.fbtn.x{ width:42px; padding:0; font-size:14px; }
+.fbtn.x[hidden]{ display:none; }
+.tohint{
+  position:relative; z-index:1;
+  margin:8px 0 0; min-height:17px; font-size:11.5px; font-weight:600; line-height:1.45;
+  color:var(--hero-ink2);
+}
+.tohint.on{ color:#9CC0FF; }
+@media (prefers-color-scheme: dark){ .tohint.on{ color:#9CC0FF; } }
+.tohint.warn{ color:#FFB182; }
+
+/* ---------- 계좌 빠른 복사 ---------- */
+.acct{
+  display:flex; align-items:center; gap:10px;
+  margin-top:10px; padding:9px 9px 9px 13px;
+  background:var(--card); border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow);
+}
+.acct .tx{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.acct .k{ font-size:10.5px; font-weight:800; letter-spacing:.02em; color:var(--green); }
+.acct .num{ font-size:14px; font-weight:800; letter-spacing:-.01em; color:var(--ink); line-height:1.3; }
+.acct .num span{ font-size:11.5px; font-weight:700; color:var(--ink2); margin-left:3px; }
+.acct .cp{
+  flex:none; height:42px; padding:0 13px; border-radius:11px; cursor:pointer;
+  -webkit-appearance:none; appearance:none; font:inherit;
+  font-size:12.5px; font-weight:800; letter-spacing:-.01em;
+  color:var(--green); background:var(--green-soft); border:1px solid transparent;
+  transition:transform .1s;
+}
+.acct .cp:active{ transform:scale(.96); }
+.acct .cp.done{ background:var(--green); color:#fff; }
+@media (prefers-color-scheme: dark){ .acct .cp.done{ color:#0B0F12; } }
+
+/* ---------- 카드 ---------- */
+.sec-h{ display:flex; align-items:center; gap:7px; padding:18px 4px 8px; }
+.sec-h h2{ margin:0; font-size:13.5px; font-weight:800; letter-spacing:-.01em; }
+.sec-h .n{ margin-left:auto; font-size:11px; font-weight:700; color:var(--ink3); }
+
+.cards{ display:grid; gap:10px; }
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:17px;
+  padding:12px 12px 11px; box-shadow:var(--shadow);
+}
+.card-h{ display:flex; align-items:center; gap:7px; }
+.card-h .emo{ font-size:18px; line-height:1; flex:none; }
+.card-h h2{ margin:0; font-size:15.5px; font-weight:800; letter-spacing:-.02em; line-height:1.25; }
+.card-h .tag{
+  margin-left:auto; flex:none; font-size:10.5px; font-weight:700; letter-spacing:-.01em;
+  color:var(--ink2); background:var(--bg); border:1px solid var(--line);
+  border-radius:999px; padding:3px 8px; white-space:nowrap;
+}
+.msg{
+  margin:9px 0 0; padding:10px 11px; border-radius:12px;
+  background:var(--preview); color:var(--preview-ink);
+  font:inherit; font-size:13px; font-weight:500; line-height:1.62; letter-spacing:-.01em;
+  white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;
+  -webkit-user-select:text; user-select:text;
+}
+.acts{ display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:10px; }
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  height:52px; border-radius:13px; cursor:pointer; text-decoration:none;
+  -webkit-appearance:none; appearance:none; font:inherit;
+  font-size:15.5px; font-weight:800; letter-spacing:-.02em;
+  transition:transform .1s, background .15s, color .15s;
+}
+.btn:active{ transform:scale(.985); }
+.btn.open{ background:var(--go); color:var(--go-ink); border:0; }
+.btn.open .arw{ font-size:17px; font-weight:700; opacity:.8; margin-top:-1px; }
+.btn.copy{
+  min-width:88px; padding:0 16px;
+  color:var(--ink); background:var(--card); border:1px solid var(--line);
+}
+.btn.copy.done{ background:var(--green-soft); color:var(--green); border-color:transparent; }
+
+/* ---------- 안내 ---------- */
+.foot{ padding:16px 4px 0; font-size:11.5px; line-height:1.75; color:var(--ink3); }
+.foot .tip{
+  margin:0 0 8px; padding:11px 13px; border-radius:12px;
+  background:var(--card); border:1px solid var(--line); color:var(--ink2); line-height:1.65;
+}
+.foot .tip b{ color:var(--ink); font-weight:700; }
+.foot .last{ padding:2px 2px 0; margin:0; }
+
+/* ---------- 복사 실패 시트 ---------- */
+.sheet{ position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center; }
+.sheet[hidden]{ display:none; }
+.sheet .bd{ position:absolute; inset:0; background:rgba(8,14,18,.5); }
+.sheet .in{
+  position:relative; width:100%; max-width:520px; background:var(--card);
+  border-radius:20px 20px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+}
+.sheet h3{ margin:0 0 6px; font-size:15px; font-weight:800; letter-spacing:-.02em; }
+.sheet p{ margin:0 0 10px; font-size:12.5px; line-height:1.6; color:var(--ink2); }
+.sheet textarea{
+  width:100%; min-height:150px; resize:none; margin:0 0 10px;
+  font:inherit; font-size:13px; line-height:1.6; color:var(--ink);
+  background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+  -webkit-user-select:text; user-select:text; outline:none;
+}
+.sheet button{
+  width:100%; height:46px; border-radius:12px; cursor:pointer;
+  font:inherit; font-size:14px; font-weight:800; color:var(--ink);
+  background:var(--card); border:1px solid var(--line);
+}
+
+.toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 8px); opacity:0; pointer-events:none;
+  background:#11181C; color:#fff; font-size:12.5px; font-weight:700;
+  padding:10px 15px; border-radius:999px; white-space:nowrap;
+  box-shadow:0 10px 26px -12px rgba(0,0,0,.6); z-index:95;
+  transition:opacity .16s, transform .16s; max-width:calc(100vw - 32px);
+  overflow:hidden; text-overflow:ellipsis;
+}
+.toast.on{ opacity:1; transform:translate(-50%,0); }
+
+.sr{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="top">
+      <span class="badge"><span class="pulse" aria-hidden="true"></span>현장 문자</span>
+    </div>
+    <h1>원클릭 문자판</h1>
+    <p class="sub">받는 번호를 넣으면 <b>그 번호 문자방</b>으로, 비우면 문자 앱에서 <b>받는 사람을 고르는 화면</b>이 열려요.</p>
+
+    <div class="tofield">
+      <label class="sr" for="to">받는 번호 (선택)</label>
+      <input id="to" type="tel" inputmode="tel" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="받는 번호 (비워도 됨)">
+      <button class="fbtn" id="paste" type="button" aria-label="번호 붙여넣기">붙여넣기</button>
+      <button class="fbtn x" id="clearTo" type="button" aria-label="번호 지우기" hidden>✕</button>
+    </div>
+    <p class="tohint" id="tohint" role="status" aria-live="polite">번호 없이 열면 문자 앱에서 받는 사람을 고릅니다.</p>
+  </header>
+
+  <section class="acct" aria-label="계좌 바로 복사">
+    <div class="tx">
+      <span class="k">계좌 바로 복사</span>
+      <span class="num">토스뱅크 100274199614<span>(채종만)</span></span>
+    </div>
+    <button class="cp" id="copyAcct" type="button" aria-label="토스뱅크 계좌 복사">계좌 복사</button>
+  </section>
+
+  <div class="sec-h">
+    <h2>원클릭 문자</h2>
+    <span class="n">8종 · 탭 한 번</span>
+  </div>
+
+  <main class="cards" id="cards">
+  <article class="card" data-msg="visit" data-title="방문 안내">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">🚗</span>
+      <h2>방문 안내</h2>
+      <span class="tag">시간 오차 양해</span>
+    </header>
+    <pre class="msg">안녕하세요, 고객님.
+오늘 예정된 방문 일정대로 이동 중입니다.
+도로 상황이나 앞 현장 마무리로 약간의 시간 오차가 생길 수 있는 점 너그러운 양해 부탁드립니다.
+잠시 후 뵙겠습니다.
+감사합니다~</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%2C%20%EA%B3%A0%EA%B0%9D%EB%8B%98.%0A%EC%98%A4%EB%8A%98%20%EC%98%88%EC%A0%95%EB%90%9C%20%EB%B0%A9%EB%AC%B8%20%EC%9D%BC%EC%A0%95%EB%8C%80%EB%A1%9C%20%EC%9D%B4%EB%8F%99%20%EC%A4%91%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%EB%8F%84%EB%A1%9C%20%EC%83%81%ED%99%A9%EC%9D%B4%EB%82%98%20%EC%95%9E%20%ED%98%84%EC%9E%A5%20%EB%A7%88%EB%AC%B4%EB%A6%AC%EB%A1%9C%20%EC%95%BD%EA%B0%84%EC%9D%98%20%EC%8B%9C%EA%B0%84%20%EC%98%A4%EC%B0%A8%EA%B0%80%20%EC%83%9D%EA%B8%B8%20%EC%88%98%20%EC%9E%88%EB%8A%94%20%EC%A0%90%20%EB%84%88%EA%B7%B8%EB%9F%AC%EC%9A%B4%20%EC%96%91%ED%95%B4%20%EB%B6%80%ED%83%81%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0A%EC%9E%A0%EC%8B%9C%20%ED%9B%84%20%EB%B5%99%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4~" data-open="visit" aria-label="방문 안내 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="visit" aria-label="방문 안내 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="done" data-title="작업 완료 · 계좌 안내">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">💳</span>
+      <h2>작업 완료 · 계좌 안내</h2>
+      <span class="tag">토스뱅크 · 원터치 계좌폼</span>
+    </header>
+    <pre class="msg">안녕하세요, 고객님. 오늘 작업 잘 마무리되었습니다.
+아래 토스뱅크 계좌로 입금 부탁드립니다.
+토스뱅크 100274199614 (채종만)
+복사 링크 ▶ https://garam032.github.io/pay/
+감사합니다!</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%2C%20%EA%B3%A0%EA%B0%9D%EB%8B%98.%20%EC%98%A4%EB%8A%98%20%EC%9E%91%EC%97%85%20%EC%9E%98%20%EB%A7%88%EB%AC%B4%EB%A6%AC%EB%90%98%EC%97%88%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%EC%95%84%EB%9E%98%20%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC%20%EA%B3%84%EC%A2%8C%EB%A1%9C%20%EC%9E%85%EA%B8%88%20%EB%B6%80%ED%83%81%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0A%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC%20100274199614%20(%EC%B1%84%EC%A2%85%EB%A7%8C)%0A%EB%B3%B5%EC%82%AC%20%EB%A7%81%ED%81%AC%20%E2%96%B6%20https%3A%2F%2Fgaram032.github.io%2Fpay%2F%0A%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4!" data-open="done" aria-label="작업 완료 · 계좌 안내 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="done" aria-label="작업 완료 · 계좌 안내 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="deposit" data-title="예약금 3만 원 안내">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">💰</span>
+      <h2>예약금 3만 원 안내</h2>
+      <span class="tag">예약 확정 · 입금 확인</span>
+    </header>
+    <pre class="msg">안녕하세요, 고객님. 예약 확정 안내드립니다.
+예약금 3만 원 아래 계좌로 입금 부탁드립니다.
+토스뱅크 100274199614 (채종만)
+복사 링크 ▶ https://garam032.github.io/pay/?r=3
+입금 확인 후 일정 확정해 드리겠습니다. 감사합니다!</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%2C%20%EA%B3%A0%EA%B0%9D%EB%8B%98.%20%EC%98%88%EC%95%BD%20%ED%99%95%EC%A0%95%20%EC%95%88%EB%82%B4%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0A%EC%98%88%EC%95%BD%EA%B8%88%203%EB%A7%8C%20%EC%9B%90%20%EC%95%84%EB%9E%98%20%EA%B3%84%EC%A2%8C%EB%A1%9C%20%EC%9E%85%EA%B8%88%20%EB%B6%80%ED%83%81%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%0A%ED%86%A0%EC%8A%A4%EB%B1%85%ED%81%AC%20100274199614%20(%EC%B1%84%EC%A2%85%EB%A7%8C)%0A%EB%B3%B5%EC%82%AC%20%EB%A7%81%ED%81%AC%20%E2%96%B6%20https%3A%2F%2Fgaram032.github.io%2Fpay%2F%3Fr%3D3%0A%EC%9E%85%EA%B8%88%20%ED%99%95%EC%9D%B8%20%ED%9B%84%20%EC%9D%BC%EC%A0%95%20%ED%99%95%EC%A0%95%ED%95%B4%20%EB%93%9C%EB%A6%AC%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4!" data-open="deposit" aria-label="예약금 3만 원 안내 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="deposit" aria-label="예약금 3만 원 안내 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="missed" data-title="부재중 · 공용 사진 견적">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">📝</span>
+      <h2>부재중 · 공용 사진 견적</h2>
+      <span class="tag">부재중 전화 안내</span>
+    </header>
+    <pre class="msg">전화 주셔서 감사합니다. 현장 작업 중이라 바로 못 받았습니다.
+사진·지역만 남겨주시면 바로 견적 드리겠습니다.
+▶ https://garam032.github.io/inquiry/</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%A0%84%ED%99%94%20%EC%A3%BC%EC%85%94%EC%84%9C%20%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4.%20%ED%98%84%EC%9E%A5%20%EC%9E%91%EC%97%85%20%EC%A4%91%EC%9D%B4%EB%9D%BC%20%EB%B0%94%EB%A1%9C%20%EB%AA%BB%20%EB%B0%9B%EC%95%98%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%EC%82%AC%EC%A7%84%C2%B7%EC%A7%80%EC%97%AD%EB%A7%8C%20%EB%82%A8%EA%B2%A8%EC%A3%BC%EC%8B%9C%EB%A9%B4%20%EB%B0%94%EB%A1%9C%20%EA%B2%AC%EC%A0%81%20%EB%93%9C%EB%A6%AC%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%E2%96%B6%20https%3A%2F%2Fgaram032.github.io%2Finquiry%2F" data-open="missed" aria-label="부재중 · 공용 사진 견적 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="missed" aria-label="부재중 · 공용 사진 견적 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="garam" data-title="가람테크 간편 견적">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">📺</span>
+      <h2>가람테크 간편 견적</h2>
+      <span class="tag">TV · CCTV</span>
+    </header>
+    <pre class="msg">안녕하세요, 가람테크입니다.
+설치 사진·지역을 남겨주시면 정확히 견적 드리겠습니다.
+▶ https://garam032.github.io/garam-form.html</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%2C%20%EA%B0%80%EB%9E%8C%ED%85%8C%ED%81%AC%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%EC%84%A4%EC%B9%98%20%EC%82%AC%EC%A7%84%C2%B7%EC%A7%80%EC%97%AD%EC%9D%84%20%EB%82%A8%EA%B2%A8%EC%A3%BC%EC%8B%9C%EB%A9%B4%20%EC%A0%95%ED%99%95%ED%9E%88%20%EA%B2%AC%EC%A0%81%20%EB%93%9C%EB%A6%AC%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%E2%96%B6%20https%3A%2F%2Fgaram032.github.io%2Fgaram-form.html" data-open="garam" aria-label="가람테크 간편 견적 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="garam" aria-label="가람테크 간편 견적 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="edge" data-title="엣지 간편 견적">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">🪑</span>
+      <h2>엣지 간편 견적</h2>
+      <span class="tag">안마의자 · 소파</span>
+    </header>
+    <pre class="msg">안녕하세요, 엣지입니다.
+모델·이동 지역을 남겨주시면 바로 견적 드리겠습니다.
+▶ https://garam032.github.io/edge-form.html</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94%2C%20%EC%97%A3%EC%A7%80%EC%9E%85%EB%8B%88%EB%8B%A4.%0A%EB%AA%A8%EB%8D%B8%C2%B7%EC%9D%B4%EB%8F%99%20%EC%A7%80%EC%97%AD%EC%9D%84%20%EB%82%A8%EA%B2%A8%EC%A3%BC%EC%8B%9C%EB%A9%B4%20%EB%B0%94%EB%A1%9C%20%EA%B2%AC%EC%A0%81%20%EB%93%9C%EB%A6%AC%EA%B2%A0%EC%8A%B5%EB%8B%88%EB%8B%A4.%0A%E2%96%B6%20https%3A%2F%2Fgaram032.github.io%2Fedge-form.html" data-open="edge" aria-label="엣지 간편 견적 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="edge" aria-label="엣지 간편 견적 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="review" data-title="작업 후 감사 · 후기 요청">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">🙏</span>
+      <h2>작업 후 감사 · 후기 요청</h2>
+      <span class="tag">당근 후기 한 줄</span>
+    </header>
+    <pre class="msg">오늘 찾아뵙고 작업 잘 마쳤습니다. 감사합니다!
+사용하시면서 궁금한 점 있으시면 언제든 연락 주세요.
+만족스러우셨다면 당근 후기 한 줄 남겨주시면 큰 힘이 됩니다 :)</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%98%A4%EB%8A%98%20%EC%B0%BE%EC%95%84%EB%B5%99%EA%B3%A0%20%EC%9E%91%EC%97%85%20%EC%9E%98%20%EB%A7%88%EC%B3%A4%EC%8A%B5%EB%8B%88%EB%8B%A4.%20%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4!%0A%EC%82%AC%EC%9A%A9%ED%95%98%EC%8B%9C%EB%A9%B4%EC%84%9C%20%EA%B6%81%EA%B8%88%ED%95%9C%20%EC%A0%90%20%EC%9E%88%EC%9C%BC%EC%8B%9C%EB%A9%B4%20%EC%96%B8%EC%A0%9C%EB%93%A0%20%EC%97%B0%EB%9D%BD%20%EC%A3%BC%EC%84%B8%EC%9A%94.%0A%EB%A7%8C%EC%A1%B1%EC%8A%A4%EB%9F%AC%EC%9A%B0%EC%85%A8%EB%8B%A4%EB%A9%B4%20%EB%8B%B9%EA%B7%BC%20%ED%9B%84%EA%B8%B0%20%ED%95%9C%20%EC%A4%84%20%EB%82%A8%EA%B2%A8%EC%A3%BC%EC%8B%9C%EB%A9%B4%20%ED%81%B0%20%ED%9E%98%EC%9D%B4%20%EB%90%A9%EB%8B%88%EB%8B%A4%20%3A)" data-open="review" aria-label="작업 후 감사 · 후기 요청 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="review" aria-label="작업 후 감사 · 후기 요청 문구 복사">복사</button>
+    </div>
+  </article>
+  <article class="card" data-msg="thanks" data-title="통화 후 감사 인사">
+    <header class="card-h">
+      <span class="emo" aria-hidden="true">👋</span>
+      <h2>통화 후 감사 인사</h2>
+      <span class="tag">짧은 인사</span>
+    </header>
+    <pre class="msg">전화 주셔서 감사합니다! 오늘도 좋은 하루 보내시고, 하시는 일 모두 잘 되시길 바랍니다 :)</pre>
+    <div class="acts">
+      <a class="btn open" href="sms:?body=%EC%A0%84%ED%99%94%20%EC%A3%BC%EC%85%94%EC%84%9C%20%EA%B0%90%EC%82%AC%ED%95%A9%EB%8B%88%EB%8B%A4!%20%EC%98%A4%EB%8A%98%EB%8F%84%20%EC%A2%8B%EC%9D%80%20%ED%95%98%EB%A3%A8%20%EB%B3%B4%EB%82%B4%EC%8B%9C%EA%B3%A0%2C%20%ED%95%98%EC%8B%9C%EB%8A%94%20%EC%9D%BC%20%EB%AA%A8%EB%91%90%20%EC%9E%98%20%EB%90%98%EC%8B%9C%EA%B8%B8%20%EB%B0%94%EB%9E%8D%EB%8B%88%EB%8B%A4%20%3A)" data-open="thanks" aria-label="통화 후 감사 인사 문자 앱으로 열기">문자 열기 <span class="arw" aria-hidden="true">›</span></a>
+      <button class="btn copy" type="button" data-copy="thanks" aria-label="통화 후 감사 인사 문구 복사">복사</button>
+    </div>
+  </article>
+  </main>
+
+  <footer class="foot">
+    <p class="tip"><b>홈 화면에 추가</b> — 폰 크롬에서 이 페이지를 연 뒤 <b>오른쪽 위 점 3개 메뉴 → 홈 화면에 추가</b>(삼성 인터넷은 <b>아래 메뉴 → 홈 화면에 추가</b>). 이름은 <b>현장 원클릭 문자판</b>으로 두면 됩니다.</p>
+    <p class="tip"><b>번호 칸</b> — 고객 번호를 넣거나 붙여넣으면 그 번호로 문자 앱이 열려요(하이픈·공백은 자동으로 정리, +82도 010으로 바꿔요). 문자 앱이 바로 안 열리면 복사 창이 대신 떠요. 번호는 이 화면에만 잠시 남고 어디로도 보내지 않습니다.</p>
+    <p class="last">가람테크 · 엣지 현장용 · 검색에 노출되지 않는 페이지입니다.</p>
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="bd" data-close="1"></div>
+  <div class="in">
+    <h3 id="sheetTitle">문구를 길게 눌러 복사하세요</h3>
+    <p id="sheetNote">자동 복사가 안 되는 화면이에요. 아래 글을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+    <textarea id="sheetText" readonly aria-label="복사할 문구"></textarea>
+    <button type="button" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr" id="sr" role="status" aria-live="polite"></p>
+
+<script>
+(function(){
+  'use strict';
+
+  var TEXTS = {"visit": "안녕하세요, 고객님.\n오늘 예정된 방문 일정대로 이동 중입니다.\n도로 상황이나 앞 현장 마무리로 약간의 시간 오차가 생길 수 있는 점 너그러운 양해 부탁드립니다.\n잠시 후 뵙겠습니다.\n감사합니다~", "done": "안녕하세요, 고객님. 오늘 작업 잘 마무리되었습니다.\n아래 토스뱅크 계좌로 입금 부탁드립니다.\n토스뱅크 100274199614 (채종만)\n복사 링크 ▶ https://garam032.github.io/pay/\n감사합니다!", "deposit": "안녕하세요, 고객님. 예약 확정 안내드립니다.\n예약금 3만 원 아래 계좌로 입금 부탁드립니다.\n토스뱅크 100274199614 (채종만)\n복사 링크 ▶ https://garam032.github.io/pay/?r=3\n입금 확인 후 일정 확정해 드리겠습니다. 감사합니다!", "missed": "전화 주셔서 감사합니다. 현장 작업 중이라 바로 못 받았습니다.\n사진·지역만 남겨주시면 바로 견적 드리겠습니다.\n▶ https://garam032.github.io/inquiry/", "garam": "안녕하세요, 가람테크입니다.\n설치 사진·지역을 남겨주시면 정확히 견적 드리겠습니다.\n▶ https://garam032.github.io/garam-form.html", "edge": "안녕하세요, 엣지입니다.\n모델·이동 지역을 남겨주시면 바로 견적 드리겠습니다.\n▶ https://garam032.github.io/edge-form.html", "review": "오늘 찾아뵙고 작업 잘 마쳤습니다. 감사합니다!\n사용하시면서 궁금한 점 있으시면 언제든 연락 주세요.\n만족스러우셨다면 당근 후기 한 줄 남겨주시면 큰 힘이 됩니다 :)", "thanks": "전화 주셔서 감사합니다! 오늘도 좋은 하루 보내시고, 하시는 일 모두 잘 되시길 바랍니다 :)"};
+  var ACCOUNT_TEXT = '토스뱅크 100274199614 채종만';
+  var COUNTER_KEY = 'field_sms_recipient';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var toEl = $('to'), hintEl = $('tohint'), clearBtn = $('clearTo'), pasteBtn = $('paste');
+  var toastEl = $('toast'), srEl = $('sr');
+  var sheet = $('sheet'), sheetText = $('sheetText'), sheetClose = $('sheetClose');
+  var sheetTitle = $('sheetTitle'), sheetNote = $('sheetNote');
+  var acctBtn = $('copyAcct');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card[data-msg]'));
+  var toastTimer = null;
+  var openTimer = null;
+
+  var state = { number: '' };
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1900);
+  }
+
+  /* ---------- 번호 정리 ---------- */
+  function normalizePhone(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return '';
+    // 전각 숫자 → 반각
+    s = s.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[\s\-().]/g, '');
+    if(s.indexOf('00') === 0 && s.charAt(2) === '8' && s.charAt(3) === '2') s = '+' + s.slice(2);
+    if(s.indexOf('+82') === 0){
+      var rest = s.slice(3).replace(/^0+/, '');
+      s = '0' + rest;
+    } else if(s.indexOf('82') === 0 && s.length > 9 && s.indexOf('0') !== 1){
+      s = '0' + s.slice(2).replace(/^0+/, '');
+    }
+    s = s.replace(/[^0-9]/g, '');
+    if(!s) return '';
+    // 너무 짧은 조각은 번호로 보지 않는다
+    if(s.length < 4) return s;
+    return s;
+  }
+
+  function pretty(n){
+    if(/^01\d{9}$/.test(n)) return n.slice(0,3) + '-' + n.slice(3,7) + '-' + n.slice(7);
+    if(/^02\d{7,8}$/.test(n)) return n.length === 10 ? '02-' + n.slice(2,6) + '-' + n.slice(6) : '02-' + n.slice(2,5) + '-' + n.slice(5);
+    if(n.length === 10) return n.slice(0,3) + '-' + n.slice(3,6) + '-' + n.slice(6);
+    return n;
+  }
+
+  function uriFor(id, number){
+    return 'sms:' + (number || '') + '?body=' + encodeURIComponent(TEXTS[id] || '');
+  }
+
+  function refresh(){
+    var num = normalizePhone(toEl.value);
+    state.number = num;
+    cards.forEach(function(card){
+      var id = card.getAttribute('data-msg');
+      var a = card.querySelector('a.open');
+      if(a) a.setAttribute('href', uriFor(id, num));
+    });
+    clearBtn.hidden = !toEl.value;
+    if(!toEl.value){
+      hintEl.className = 'tohint';
+      hintEl.textContent = '번호 없이 열면 문자 앱에서 받는 사람을 고릅니다.';
+    } else if(num.length < 9){
+      hintEl.className = 'tohint warn';
+      hintEl.textContent = '번호를 조금 더 넣어 주세요. (' + num + ')';
+    } else {
+      hintEl.className = 'tohint on';
+      hintEl.textContent = '→ ' + pretty(num) + ' 번호로 문자 앱이 열립니다.';
+    }
+    try{
+      if(num) sessionStorage.setItem(COUNTER_KEY, num);
+      else sessionStorage.removeItem(COUNTER_KEY);
+    }catch(e){ /* 저장이 막혀도 이번 화면은 동작 */ }
+    window.fieldSms.number = num;
+  }
+
+  /* ---------- 복사 ---------- */
+  function fallbackCopy(text, done){
+    var ok = false;
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try{ ta.setSelectionRange(0, text.length); }catch(e2){}
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    if(ok) done(); else showSheet(text);
+  }
+
+  function copyText(text, done){
+    if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function showSheet(text, opts){
+    opts = opts || {};
+    sheetTitle.textContent = opts.title || '문구를 길게 눌러 복사하세요';
+    sheetNote.textContent = opts.note || '자동 복사가 안 되는 화면이에요. 아래 글을 길게 눌러 전체 선택한 뒤 복사해 주세요.';
+    sheetText.value = text;
+    sheet.hidden = false;
+    try{ sheetText.focus(); sheetText.select(); sheetText.setSelectionRange(0, text.length); }catch(e){}
+  }
+
+  function flashBtn(btn){
+    if(!btn) return;
+    var old = btn.getAttribute('data-old') || btn.textContent;
+    btn.setAttribute('data-old', old);
+    btn.classList.add('done');
+    btn.textContent = '✓ 복사됨';
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){
+      btn.classList.remove('done');
+      btn.textContent = btn.getAttribute('data-old') || old;
+    }, 1500);
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var cp = t.closest ? t.closest('[data-copy]') : null;
+    if(cp){
+      clearTimeout(openTimer);
+      var id = cp.getAttribute('data-copy');
+      var card = cp.closest('.card');
+      var title = card ? (card.getAttribute('data-title') || '문구') : '문구';
+      copyText(TEXTS[id] || '', function(){
+        flashBtn(cp);
+        toast(title + ' 복사됨 — 문자·카톡에 붙여넣기');
+        srEl.textContent = title + ' 문구를 복사했습니다.';
+      });
+      return;
+    }
+    var open = t.closest ? t.closest('a.open') : null;
+    if(open){
+      var oc = open.closest('.card');
+      var oid = open.getAttribute('data-open');
+      srEl.textContent = (oc ? oc.getAttribute('data-title') : '') + ' 문자 앱을 엽니다.';
+      // 문자 앱이 뜨면 화면이 숨겨진다. 1초가 지나도 이 화면이 그대로면
+      // (미니앱 화면처럼 sms: 를 열지 않는 곳) 복사 창을 대신 띄운다.
+      clearTimeout(openTimer);
+      openTimer = setTimeout(function(){
+        if(document.hidden) return;
+        showSheet(TEXTS[oid] || '', {
+          title: '문자 앱이 안 열렸나요?',
+          note: '아래 문구를 길게 눌러 복사한 뒤 문자·카톡에 붙여넣어 주세요. (전체가 선택돼 있어요)'
+        });
+      }, 1000);
+    }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) clearTimeout(openTimer);
+  });
+
+  /* ---------- 계좌 복사 ---------- */
+  acctBtn.addEventListener('click', function(){
+    copyText(ACCOUNT_TEXT, function(){
+      flashBtn(acctBtn);
+      toast('토스뱅크 계좌를 복사했어요');
+      srEl.textContent = '토스뱅크 계좌를 복사했습니다.';
+    });
+  });
+
+  /* ---------- 번호 칸 ---------- */
+  toEl.addEventListener('input', refresh);
+  toEl.addEventListener('change', function(){
+    var n = normalizePhone(toEl.value);
+    if(n.length >= 9) toEl.value = pretty(n);
+    refresh();
+  });
+
+  clearBtn.addEventListener('click', function(){
+    toEl.value = '';
+    refresh();
+    try{ toEl.focus(); }catch(e){}
+    toast('번호를 지웠어요');
+  });
+
+  pasteBtn.addEventListener('click', function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(txt){
+        var n = normalizePhone(txt);
+        if(!n){ toast('클립보드에 번호가 없어요'); try{ toEl.focus(); }catch(e){} return; }
+        toEl.value = pretty(n);
+        refresh();
+        toast('번호를 붙여넣었어요');
+      }, function(){
+        try{ toEl.focus(); }catch(e){}
+        toast('번호 칸을 길게 눌러 붙여넣어 주세요');
+      });
+    } else {
+      try{ toEl.focus(); }catch(e){}
+      toast('번호 칸을 길게 눌러 붙여넣어 주세요');
+    }
+  });
+
+  sheetClose.addEventListener('click', function(){ sheet.hidden = true; });
+  sheet.addEventListener('click', function(e){ if(e.target.getAttribute && e.target.getAttribute('data-close')) sheet.hidden = true; });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !sheet.hidden) sheet.hidden = true; });
+
+  /* ---------- 시작 ---------- */
+  try{
+    var saved = sessionStorage.getItem(COUNTER_KEY);
+    if(saved) toEl.value = pretty(normalizePhone(saved));
+  }catch(e){}
+
+  window.fieldSms = {
+    templates: TEXTS,
+    account: ACCOUNT_TEXT,
+    normalizePhone: normalizePhone,
+    pretty: pretty,
+    uriFor: uriFor,
+    number: normalizePhone(toEl.value)
+  };
+
+  refresh();
+})();
+</script>
+</body>
+</html>

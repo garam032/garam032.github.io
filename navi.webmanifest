@@ -1,0 +1,27 @@
+{
+  "name": "주소 붙여넣기 내비",
+  "short_name": "주소 내비",
+  "description": "주소를 붙여넣고 티맵 · 카카오맵 · 네이버지도로 바로 길안내",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./navi.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E262B",
+  "theme_color": "#1E262B",
+  "icons": [
+    {
+      "src": "navi-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "navi-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
