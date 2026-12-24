@@ -856,7 +856,7 @@
       <div class="hero-pills">
         <div class="hero-pill">같은 공간 이동 <strong>8만원</strong></div>
         <div class="hero-pill">5km 이내 이전 <strong>14만원</strong></div>
-        <div class="hero-pill">폐기·수거 기본 <strong>9만원</strong> (일정·감사 할인 7만~)</div>
+        <div class="hero-pill">폐기 1층 이동 <strong>9만원</strong> · 원스톱 폐기 <strong>12만원</strong></div>
       </div>
       <div class="hero-actions">
         <a href="tel:010-3204-5200" class="btn btn-primary">📞 010-3204-5200 바로 상담</a>
@@ -955,11 +955,11 @@
             <span class="tag">대형 폐기물 대행</span>
           </div>
           <ul class="price-list">
-            <li><span class="price-name">안마의자 단독 폐기·수거</span><span class="price-val">90,000원</span></li>
+            <li><span class="price-name">분해·수거·이동 (1층까지 이동)</span><span class="price-val">90,000원</span></li>
+            <li><span class="price-name">폐기까지 원스톱 (분해 + 수거 + 폐기)</span><span class="price-val">120,000원</span></li>
             <li><span class="price-name">이전설치 + 기존 제품 폐기 동시 진행</span><span class="price-val">묶음 할인 안내</span></li>
-            <li><span class="price-name">고장·노후·대형 모델 반출</span><span class="price-val">현장 맞춤</span></li>
           </ul>
-          <div class="card-note">※ 일정 맞춤·시공 감사 할인 적용 시 70,000원부터 (최대 2만 원 할인)<br>※ 무거운 안마의자를 직접 1층까지 내리실 필요 없이 실내에서 안전하게 반출해 드립니다.</div>
+          <div class="card-note">※ 1층까지 이동(90,000원)은 분해·수거 후 1층까지 안전하게 옮겨드리고, 폐기까지 원스톱(120,000원)은 분해·수거·폐기까지 한 번에 처리해 드립니다.<br>※ 모델명(뒷면 사진)·회수 위치·원하시는 일정·통로 공간 확보를 알려주시면 바로 안내드립니다.</div>
         </div>
 
         <div class="card">
@@ -1009,7 +1009,7 @@
     <div class="discount-box">
       <div>
         <strong>✨ 후기 할인 1만 원 + 일정 조율 할인 1만 원 (최대 2만 원 할인)</strong>
-        <p>설치 후 간단한 후기를 남겨주시거나 배차 일정에 맞춰 주시면 바로 할인해 드립니다.</p>
+        <p>설치 후 간단한 후기를 남겨주시거나 배차 일정에 맞춰 주시면 바로 할인해 드립니다. (안마의자 폐기·수거 단독은 정찰가로 할인 제외)</p>
       </div>
       <a href="tel:010-3204-5200" class="btn btn-primary" style="padding: 10px 16px; font-size: 13.5px;">할인 견적 받기</a>
     </div>
@@ -1094,7 +1094,7 @@
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">Q. 안마의자 폐기·수거만 단독으로 신청할 수 있나요?<span class="plus">+</span></button>
-        <div class="faq-a">네, 기존 안마의자 폐기·수거만 단독으로도 기본 9만 원에 출장 진행합니다. 일정 맞춤·시공 감사 할인을 적용하면 7만 원부터 가능하며, 실내에서 안전하게 분해 반출까지 처리해 드립니다.</div>
+        <div class="faq-a">네, 안마의자 폐기·수거만 단독으로도 출장 진행합니다. 분해·수거·이동(1층까지)은 9만 원, 폐기까지 원스톱(분해+수거+폐기)은 12만 원이며, 실내에서 안전하게 분해 반출까지 처리해 드립니다.</div>
       </div>
       <div class="faq-item">
         <button class="faq-q" type="button">Q. 예약 시 어떤 정보를 알려드리면 빠른가요?<span class="plus">+</span></button>
@@ -1123,7 +1123,8 @@
           <span class="lbl">서비스 <span class="req">*</span></span>
           <div class="chips" role="radiogroup" aria-label="서비스">
             <label class="chip"><input type="radio" name="서비스" value="안마의자 이전설치" checked><span>안마의자 이전설치</span></label>
-            <label class="chip"><input type="radio" name="서비스" value="안마의자 단독 폐기·수거"><span>단독 폐기·수거</span></label>
+            <label class="chip"><input type="radio" name="서비스" value="안마의자 폐기·수거 (1층 이동 9만원)" data-waste="1"><span>폐기·수거 (1층 이동 9만)</span></label>
+            <label class="chip"><input type="radio" name="서비스" value="안마의자 폐기 원스톱 (12만원)" data-waste="1"><span>폐기 원스톱 (12만)</span></label>
             <label class="chip"><input type="radio" name="서비스" value="소파 출장 수리"><span>소파 출장 수리</span></label>
           </div>
         </div>
@@ -1181,12 +1182,13 @@
           <p class="err">연락처를 정확히 입력해 주세요. (숫자 9~11자리)</p>
         </div>
 
-        <div class="field full">
+        <div class="field full" data-discount-field>
           <span class="lbl">할인 적용 (해당되면 체크)</span>
-          <div class="chips">
+          <div class="chips" data-discount-checks>
             <label class="chip"><input type="checkbox" name="할인" value="후기 할인 1만원"><span>후기 1만원 할인</span></label>
             <label class="chip"><input type="checkbox" name="할인" value="일정 조율 할인 1만원"><span>일정 조율 1만원 할인</span></label>
           </div>
+          <p class="qconsent" data-waste-note style="display:none; text-align:left; margin-top:7px;">※ 안마의자 폐기·수거는 정찰가(1층 이동 9만원 / 원스톱 12만원)로 할인 대상에서 제외됩니다.</p>
         </div>
 
         <div class="full">
@@ -1292,6 +1294,23 @@
 (function () {
   var form = document.getElementById('quoteForm');
   if (!form) return;
+  var discField = form.querySelector('[data-discount-field]');
+  if (discField) {
+    var discChecks = discField.querySelector('[data-discount-checks]');
+    var wasteNote = discField.querySelector('[data-waste-note]');
+    var svcRadios = form.querySelectorAll('input[name="서비스"]');
+    var syncWaste = function () {
+      var sel = form.querySelector('input[name="서비스"]:checked');
+      var waste = !!(sel && sel.getAttribute('data-waste') === '1');
+      if (discChecks) discChecks.style.display = waste ? 'none' : '';
+      if (wasteNote) wasteNote.style.display = waste ? 'block' : 'none';
+      if (waste) {
+        form.querySelectorAll('input[name="할인"]').forEach(function (cb) { cb.checked = false; });
+      }
+    };
+    svcRadios.forEach(function (r) { r.addEventListener('change', syncWaste); });
+    syncWaste();
+  }
 
   var result = form.querySelector('[data-result]');
   var resultTitle = form.querySelector('[data-result-title]');
