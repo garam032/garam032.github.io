@@ -475,8 +475,9 @@
             { v:'home',    l:'이전설치 댁내(방↔거실)', p:100000 },
             { v:'km5',     l:'이전설치 5km 이내',       p:140000 },
             { v:'km15',    l:'이전설치 5~15km',         p:160000 },
-            { v:'wide',    l:'이전설치 광역',           p:190000 },
-            { v:'dispose', l:'폐기·수거 기본',          p:90000 }
+            { v:'wide',        l:'이전설치 광역',           p:190000 },
+            { v:'dispose',     l:'분해·수거·이동 (1층)',      p:90000 },
+            { v:'dispose_all', l:'폐기까지 원스톱',           p:120000 }
           ];
         }}
       ],
@@ -485,16 +486,21 @@
         { v:'review', l:'후기 할인', a:10000 },
         { v:'sched',  l:'일정 맞춤', a:10000 }
       ],
+      discountable:function(s){
+        return s.svc !== 'dispose' && s.svc !== 'dispose_all';
+      },
       quote:function(s, c){
         var br = BR[this.brand];
         var svc = findOpt(this, s, 'svc', s.svc) || { l:'', p:0 };
-        var head = (s.svc === 'dispose') ? '안마의자 폐기·수거 견적' : '안마의자 이전설치 견적';
+        var head = (s.svc === 'dispose' || s.svc === 'dispose_all') ? '안마의자 폐기·수거 견적' : '안마의자 이전설치 견적';
         var L = ['[' + br.name + '] ' + head];
         L.push('· ' + svc.l + ' - ' + WON(svc.p) + '원');
         if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
-        this.discounts.forEach(function(d){
-          if (s.disc.indexOf(d.v) >= 0) L.push('· ' + d.l + ' -' + WON(d.a) + '원');
-        });
+        if (!this.discountable || this.discountable(s)) {
+          this.discounts.forEach(function(d){
+            if (s.disc.indexOf(d.v) >= 0) L.push('· ' + d.l + ' -' + WON(d.a) + '원');
+          });
+        }
         L.push('합계 ' + WON(c.total) + '원');
         if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
         L.push(br.name + ' ' + br.phone);
@@ -632,9 +638,11 @@
     });
     var extra = Number(s.extra) || 0;
     var disc = 0;
-    (tab.discounts || []).forEach(function(d){
-      if (s.disc.indexOf(d.v) >= 0) disc += d.a;
-    });
+    if (!tab.discountable || tab.discountable(s)) {
+      (tab.discounts || []).forEach(function(d){
+        if (s.disc.indexOf(d.v) >= 0) disc += d.a;
+      });
+    }
     var total = base + added + extra - disc;
     if (total < 0) total = 0;
     return { base:base, added:added, extra:extra, disc:disc, total:Math.round(total) };
@@ -692,6 +700,11 @@
   function discHTML(tab, s, no){
     var list = tab.discounts || [];
     if (!list.length) return '';
+    if (tab.discountable && !tab.discountable(s)) {
+      return '<section class="grp">' +
+        '<div class="grp-hd"><span class="grp-no">' + no + '</span>' +
+        '<span class="grp-lb">할인</span><span class="grp-hint">폐기·수거 단독은 정찰가 적용 (할인 제외)</span></div></section>';
+    }
     var chips = list.map(function(d){
       var on = s.disc.indexOf(d.v) >= 0;
       return '<button type="button" class="chip chip-disc' + (on ? ' on' : '') + '"' +
