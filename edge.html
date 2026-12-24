@@ -661,11 +661,11 @@
   }
   .chip input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
   .chip:active span { transform: scale(0.97); }
-  .qcard .btn.qsms { width: 100%; margin-top: 4px; font-size: 16px; padding: 15px; background: var(--forest); color: #fff; letter-spacing: -0.01em; }
+  .qcard .btn.qsms { width: 100%; margin-top: 4px; font-size: 15.5px; padding: 15px 10px; line-height: 1.35; word-break: keep-all; background: var(--forest); color: #fff; letter-spacing: -0.01em; }
   .qsms-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; line-height: 1.55; }
   .qsms-note { display: none; font-size: 12px; font-weight: 700; color: var(--forest); background: #ECF8F4; border: 1px solid #A7DCCF; border-radius: 9px; padding: 9px 11px; margin-top: 8px; text-align: center; line-height: 1.5; }
   .qsms-note.show { display: block; }
-  .qcard .btn.qsubmit { width: 100%; margin-top: 10px; font-size: 14px; padding: 12px; background: #fff; color: var(--forest); border: 1.5px solid var(--forest); }
+  .qcard .btn.qlink-mail { display: block; width: 100%; margin: 10px 0 0; padding: 6px 8px; background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; text-decoration: underline; cursor: pointer; }
   .qconsent { font-size: 11px; color: #A8A29E; text-align: center; margin-top: 9px; line-height: 1.5; }
   .qnote-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .qnote-strip span {
@@ -1196,10 +1196,10 @@
         </div>
 
         <div class="full">
-          <button type="button" class="btn qsms" data-sms>📩 문자로 견적 보내기</button>
-          <p class="qsms-hint">누르면 문자 앱이 열리고 내용이 자동으로 채워져요.<br>현장 사진도 같이 첨부해 보내 주세요!</p>
+          <button type="button" class="btn qsms" data-sms>📩 견적 보내기 (문자 + 메일 자동 접수)</button>
+          <p class="qsms-hint">누르면 메일로 자동 접수되고, 문자 앱이 바로 열려요.<br>현장 사진도 문자에 함께 첨부해 주세요!</p>
           <p class="qsms-note" data-sms-note></p>
-          <button type="submit" class="btn qsubmit">✉️ 메일로도 접수하기 (사진 첨부 가능)</button>
+          <button type="submit" class="btn qlink-mail">문자 없이 메일로만 접수하기</button>
           <p class="qconsent">입력하신 연락처는 견적·일정 안내 목적으로만 사용됩니다.</p>
         </div>
       </div>
@@ -1543,7 +1543,30 @@
   var smsNote = form.querySelector('[data-sms-note]');
   var SMS_NUMBER = '01032045200';
   var BRAND = '엣지(EDGE)';
+  var DEFAULT_SUBJECT = '[엣지] 새 견적 접수';
   var LABELS = {'도착지 / 작업 지역': '도착지 · 작업 지역', '모델명 / 증상': '모델명 · 증상'};
+  var DUP_WINDOW_MS = 5000;
+  var FALLBACK_AJAX = 'https://formsubmit.co/ajax/f2d7404d17885eadbacbf9c0624f0dde';
+
+  function subject() {
+    return form.getAttribute('data-subject') || DEFAULT_SUBJECT;
+  }
+
+  function ajaxUrl() {
+    var a = form.getAttribute('action') || '';
+    if (a.indexOf('formsubmit.co/') !== -1 && a.indexOf('formsubmit.co/ajax/') === -1) {
+      return a.replace('formsubmit.co/', 'formsubmit.co/ajax/');
+    }
+    if (a.indexOf('formsubmit.co/ajax/') !== -1) return a;
+    return FALLBACK_AJAX;
+  }
+
+  function pad(n) { return ('0' + n).slice(-2); }
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
 
   function collect() {
     var out = [], idx = {};
@@ -1554,6 +1577,7 @@
       if (!name || name.charAt(0) === '_') continue;
       if (el.closest('[hidden]')) continue;
       if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
+      if (el.type === 'file') continue;
       var val = String(el.value || '').trim();
       if (!val) continue;
       if (name === '희망 시간대' && val === '아무 때나') continue;
@@ -1563,9 +1587,8 @@
     return out;
   }
 
-  function buildText() {
+  function buildText(list) {
     var lines = ['[' + BRAND + '] 견적 문의드립니다.'];
-    var list = collect();
     if (list.length) {
       lines.push('');
       for (var i = 0; i < list.length; i++) {
@@ -1575,9 +1598,36 @@
     return lines.join('\n');
   }
 
+  function buildMailPayload(list) {
+    var o = {
+      '_subject': subject(),
+      '_template': 'table',
+      '_captcha': 'false'
+    };
+    for (var i = 0; i < list.length; i++) o[list[i][0]] = list[i][1];
+    o['접수 시각'] = stamp();
+    return o;
+  }
+
+  function hasAttachments() {
+    var inputs = form.querySelectorAll('input[type="file"]');
+    for (var i = 0; i < inputs.length; i++) {
+      var f = inputs[i].files;
+      if (f && f.length) return true;
+    }
+    return false;
+  }
+
   function isMobile() {
     return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function isAppLike() {
+    try {
+      return !/^https?:$/.test(location.protocol) || !location.hostname ||
+        navigator.onLine === false || /pickle/i.test(navigator.userAgent || '');
+    } catch (e) { return true; }
   }
 
   function legacyCopy(text) {
@@ -1606,27 +1656,125 @@
     return Promise.resolve(legacyCopy(text));
   }
 
+  var lastMailText = '';
+  var lastMailAt = 0;
+  var mailState = '';
+  var copyState = '';
+  var mobileOnce = false;
+
   function showNote(msg) {
     if (!smsNote) return;
     smsNote.textContent = msg;
     smsNote.classList.add('show');
   }
 
-  smsBtn.addEventListener('click', function () {
-    var text = buildText();
-    var url = 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(text);
-    if (isMobile()) {
-      window.location.href = url;
+  function renderNote() {
+    var msg = '';
+    var copied = copyState === 'ok';
+    if (mobileOnce) {
+      if (mailState === 'pending') msg = '메일로 접수 중이에요… 문자 앱이 열리면 전송 버튼을 눌러 주세요.';
+      else if (mailState === 'ok') msg = '메일로도 자동 접수됐어요. 문자 앱에서 전송 버튼만 눌러 주세요.';
+      else if (mailState === 'skip') msg = '방금 같은 내용으로 이미 접수됐어요. 문자 앱에서 전송 버튼을 눌러 주세요.';
+      else if (mailState === 'app') msg = '피클 앱 안에서는 메일 자동 접수가 막혀 있어요. 문자 앱에서 전송 버튼을 눌러 주세요.';
+      else if (mailState === 'fail') msg = '메일 자동 접수에 실패했어요. 문자 앱에서 전송 버튼을 눌러 주세요. 아래 “문자 없이 메일로만 접수하기”로 다시 시도할 수 있어요.';
+    } else {
+      if (mailState === 'pending') msg = copied ? '메일로 접수 중이에요… 문자 내용은 클립보드에 복사했어요.' : '메일로 접수 중이에요…';
+      else if (mailState === 'ok') msg = copied ? 'PC에서는 메일로 자동 접수됐고, 문자 내용도 클립보드에 복사했어요. 휴대폰 문자에 붙여넣어 보내 주세요.' : 'PC에서는 메일로 자동 접수됐어요. 문자 앱은 PC에서 열리지 않아요.';
+      else if (mailState === 'skip') msg = '방금 같은 내용으로 이미 접수됐어요.' + (copied ? ' 문자 내용은 클립보드에 복사했어요.' : '');
+      else if (mailState === 'app') msg = '피클 앱 안에서는 메일 자동 접수가 막혀 있어요.' + (copied ? ' 문자 내용은 클립보드에 복사했어요.' : '');
+      else if (mailState === 'fail') msg = '메일 자동 접수에 실패했어요.' + (copied ? ' 문자 내용은 클립보드에 복사했어요.' : '') + ' 아래 “문자 없이 메일로만 접수하기”로 다시 시도해 주세요.';
+    }
+    if (msg) showNote(msg);
+  }
+
+  function deliverSms(text, mobile) {
+    if (mobile) {
+      window.location.href = 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(text);
       return;
     }
     copyText(text).then(function (ok) {
-      showNote(ok
-        ? 'PC에서는 문자 앱이 안 열려요. 견적 내용을 복사했으니 휴대폰 문자에 붙여넣어 보내 주세요.'
-        : 'PC에서는 문자 앱이 안 열려요. 아래 “메일로도 접수하기”를 눌러 주세요.');
+      copyState = ok ? 'ok' : 'fail';
+      renderNote();
     });
+  }
+
+  function sendMail(list, done) {
+    if (isAppLike()) { done('app'); return; }
+    var files = hasAttachments();
+    try {
+      var opts;
+      if (files) {
+        // 파일 첨부 시에는 keepalive 64KB 제한을 피하려고 FormData로 전송하고 완료를 기다린다.
+        opts = { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } };
+      } else {
+        opts = {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(buildMailPayload(list)),
+          keepalive: true
+        };
+      }
+      fetch(ajaxUrl(), opts).then(function (res) {
+        return res.json().then(function (body) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var s = (body && body.success !== undefined) ? String(body.success).toLowerCase() : '';
+          if (s === 'false') throw new Error('rejected');
+          return body || {};
+        }, function () {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return {};
+        });
+      }).then(function () { done('ok'); }, function () { done('fail'); });
+    } catch (e) {
+      done('fail');
+    }
+  }
+
+  smsBtn.addEventListener('click', function () {
+    var list = collect();
+    var text = buildText(list);
+    var now = (new Date()).getTime();
+    var mobile = isMobile();
+    var withFiles = hasAttachments();
+    var dup = (lastMailText === text && (now - lastMailAt) < DUP_WINDOW_MS);
+
+    mobileOnce = mobile;
+    copyState = '';
+    mailState = dup ? 'skip' : 'pending';
+    if (!dup) {
+      lastMailText = text;
+      lastMailAt = now;
+    }
+    renderNote();
+
+    if (dup) {
+      deliverSms(text, mobile);
+      return;
+    }
+
+    if (withFiles) {
+      var opened = false;
+      var go = function (state) {
+        mailState = state;
+        if (opened) { renderNote(); return; }
+        opened = true;
+        renderNote();
+        deliverSms(text, mobile);
+      };
+      sendMail(list, go);
+      setTimeout(function () {
+        if (opened) return;
+        go(mailState);
+      }, 4000);
+      return;
+    }
+
+    sendMail(list, function (state) { mailState = state; renderNote(); });
+    deliverSms(text, mobile);
   });
 
   form.addEventListener('reset', function () {
+    lastMailText = '';
     if (smsNote) smsNote.classList.remove('show');
   });
 })();
