@@ -647,7 +647,11 @@
   }
   .chip input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
   .chip:active span { transform: scale(0.97); }
-  .qcard .btn.qsubmit { width: 100%; margin-top: 4px; font-size: 16px; padding: 15px; }
+  .qcard .btn.qsms { width: 100%; margin-top: 4px; font-size: 16px; padding: 15px; background: var(--navy); color: #fff; letter-spacing: -0.01em; }
+  .qsms-hint { font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; line-height: 1.55; }
+  .qsms-note { display: none; font-size: 12px; font-weight: 700; color: var(--navy); background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 9px; padding: 9px 11px; margin-top: 8px; text-align: center; line-height: 1.5; }
+  .qsms-note.show { display: block; }
+  .qcard .btn.qsubmit { width: 100%; margin-top: 10px; font-size: 14px; padding: 12px; background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
   .qconsent { font-size: 11px; color: #94A3B8; text-align: center; margin-top: 9px; line-height: 1.5; }
   .qnote-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .qnote-strip span {
@@ -1319,7 +1323,10 @@
         </div>
 
         <div class="full">
-          <button type="submit" class="btn btn-primary qsubmit">📝 견적 접수하기</button>
+          <button type="button" class="btn qsms" data-sms>📩 문자로 견적 보내기</button>
+          <p class="qsms-hint">누르면 문자 앱이 열리고 내용이 자동으로 채워져요.<br>현장 사진도 같이 첨부해 보내 주세요!</p>
+          <p class="qsms-note" data-sms-note></p>
+          <button type="submit" class="btn qsubmit">✉️ 메일로도 접수하기 (사진 첨부 가능)</button>
           <p class="qconsent">입력하신 연락처는 견적·일정 안내 목적으로만 사용됩니다.</p>
         </div>
       </div>
@@ -1687,6 +1694,103 @@
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitLabel; }
       showPreview(list, 'web');
     });
+  });
+})();
+</script>
+<script>
+(function () {
+  var form = document.getElementById('quoteForm');
+  if (!form) return;
+  var smsBtn = form.querySelector('[data-sms]');
+  if (!smsBtn) return;
+  var smsNote = form.querySelector('[data-sms-note]');
+  var SMS_NUMBER = '01034088300';
+  var BRAND = '가람테크';
+  var LABELS = {};
+
+  function collect() {
+    var out = [], idx = {};
+    var els = form.querySelectorAll('input, select, textarea');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var name = el.name || '';
+      if (!name || name.charAt(0) === '_') continue;
+      if (el.closest('[hidden]')) continue;
+      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
+      var val = String(el.value || '').trim();
+      if (!val) continue;
+      if (name === '희망 시간대' && val === '아무 때나') continue;
+      if (idx[name] !== undefined) out[idx[name]][1] += ', ' + val;
+      else { idx[name] = out.length; out.push([name, val]); }
+    }
+    return out;
+  }
+
+  function buildText() {
+    var lines = ['[' + BRAND + '] 견적 문의드립니다.'];
+    var list = collect();
+    if (list.length) {
+      lines.push('');
+      for (var i = 0; i < list.length; i++) {
+        lines.push('· ' + (LABELS[list[i][0]] || list[i][0]) + ': ' + list[i][1]);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function isMobile() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function showNote(msg) {
+    if (!smsNote) return;
+    smsNote.textContent = msg;
+    smsNote.classList.add('show');
+  }
+
+  smsBtn.addEventListener('click', function () {
+    var text = buildText();
+    var url = 'sms:' + SMS_NUMBER + '?body=' + encodeURIComponent(text);
+    if (isMobile()) {
+      window.location.href = url;
+      return;
+    }
+    copyText(text).then(function (ok) {
+      showNote(ok
+        ? 'PC에서는 문자 앱이 안 열려요. 견적 내용을 복사했으니 휴대폰 문자에 붙여넣어 보내 주세요.'
+        : 'PC에서는 문자 앱이 안 열려요. 아래 “메일로도 접수하기”를 눌러 주세요.');
+    });
+  });
+
+  form.addEventListener('reset', function () {
+    if (smsNote) smsNote.classList.remove('show');
   });
 })();
 </script>
