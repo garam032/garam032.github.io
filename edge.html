@@ -1545,7 +1545,7 @@
   var BRAND = '엣지(EDGE)';
   var DEFAULT_SUBJECT = '[엣지] 새 견적 접수';
   var LABELS = {'도착지 / 작업 지역': '도착지 · 작업 지역', '모델명 / 증상': '모델명 · 증상'};
-  var DUP_WINDOW_MS = 5000;
+  var DUP_WINDOW_MS = 600000;
   var FALLBACK_AJAX = 'https://formsubmit.co/ajax/f2d7404d17885eadbacbf9c0624f0dde';
 
   function subject() {
@@ -1656,8 +1656,24 @@
     return Promise.resolve(legacyCopy(text));
   }
 
+  var DUP_KEY = 'quoteMailDup:edge';
   var lastMailText = '';
   var lastMailAt = 0;
+  try {
+    var savedDup = JSON.parse(sessionStorage.getItem(DUP_KEY) || 'null');
+    if (savedDup && typeof savedDup.t === 'string' && typeof savedDup.a === 'number') {
+      lastMailText = savedDup.t;
+      lastMailAt = savedDup.a;
+    }
+  } catch (e) {}
+  function saveDup() {
+    try { sessionStorage.setItem(DUP_KEY, JSON.stringify({ t: lastMailText, a: lastMailAt })); } catch (e) {}
+  }
+  function clearDup() {
+    lastMailText = '';
+    lastMailAt = 0;
+    try { sessionStorage.removeItem(DUP_KEY); } catch (e) {}
+  }
   var mailState = '';
   var copyState = '';
   var mobileOnce = false;
@@ -1744,6 +1760,7 @@
     if (!dup) {
       lastMailText = text;
       lastMailAt = now;
+      saveDup();
     }
     renderNote();
 
@@ -1774,7 +1791,7 @@
   });
 
   form.addEventListener('reset', function () {
-    lastMailText = '';
+    clearDup();
     if (smsNote) smsNote.classList.remove('show');
   });
 })();
