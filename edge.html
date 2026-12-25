@@ -856,17 +856,27 @@
   .qstep-num { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #1B4332; color: #fff; font-size: 11.5px; font-weight: 800; flex: none; font-family: 'JetBrains Mono', monospace; }
   .qstep-price { margin-left: auto; font-size: 12.5px; font-weight: 800; color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; white-space: nowrap; text-align: right; }
   .qstep-price s { color: #A8A29E; font-weight: 600; margin-right: 4px; }
-  .qopt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .qopt { position: relative; display: block; cursor: pointer; }
-  .qopt input { position: absolute; opacity: 0; width: 0; height: 0; }
-  .qopt-body { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #FBFAF7; transition: all .12s ease; }
-  .qopt-title { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.3; word-break: keep-all; }
-  .qopt-sub { font-size: 11px; font-weight: 700; color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; line-height: 1.35; word-break: keep-all; }
-  .qopt input:checked + .qopt-body { border-color: #1B4332; background: #EDF5F1; box-shadow: 0 0 0 2px rgba(27, 67, 50, .14); }
+  .qopt-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .qopt { position: relative; display: block; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .qopt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .qopt-body { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; min-height: 52px; padding: 9px 13px; border: 1.5px solid var(--line); border-radius: 13px; background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .qopt-title { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.3; word-break: keep-all; }
+  .qopt-sub { margin-left: auto; font-size: 11.5px; font-weight: 700; color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; line-height: 1.35; word-break: keep-all; text-align: right; }
+  .qopt input:checked + .qopt-body { border-color: #1B4332; background: #DDEFE8; box-shadow: 0 0 0 1px #1B4332, 0 0 0 4px rgba(27, 67, 50, .12); }
   .qopt input:checked + .qopt-body .qopt-title { color: #1B4332; }
   .qopt input:focus-visible + .qopt-body { outline: 2px solid var(--teal); outline-offset: 2px; }
   .qopt:active .qopt-body { transform: scale(.985); }
-  .qopt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .qsub .chips { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .qsub .chip { display: block; min-width: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .qsub .chip[hidden] { display: none; }
+  .qsub .chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .qsub .chip span { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; width: 100%; min-height: 46px; padding: 9px 13px; border: 1.5px solid var(--line); border-radius: 12px; background: #FBFAF7; font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
+  .qsub .chip span b { font-weight: 800; }
+  .qsub .chip span em { font-style: normal; margin-left: auto; font-weight: 800; color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; font-size: 12px; white-space: nowrap; }
+  .qsub .chip input:checked + span { background: #DDEFE8; border-color: #1B4332; color: #1B4332; box-shadow: 0 0 0 1px #1B4332, 0 0 0 4px rgba(27, 67, 50, .12); }
+  .qsub .chip input:checked + span em { color: #B45309; }
+  .qsub .chip input:focus-visible + span { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .qsub .chip:active span { transform: scale(.985); }
   .qsub { margin-top: 8px; padding: 11px 12px; border: 1px dashed #CFE5DF; border-radius: 12px; background: #F6FBF9; }
   .qsub[hidden] { display: none; }
   .qsub-label { font-size: 12px; font-weight: 800; color: #1B4332; margin-bottom: 6px; }
@@ -879,33 +889,41 @@
   .qphoto ol { margin: 0 0 0 16px; font-size: 11.5px; color: var(--muted); line-height: 1.65; }
   .qphoto b { color: #1B4332; }
   .qphoto-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
-  .qsum { margin-top: 4px; padding: 16px 14px 14px; border: 1.5px solid #CFE5DF; border-radius: 16px; background: linear-gradient(180deg, #F3FAF7 0%, #FAF6EC 100%); }
-  .qsum-head { display: flex; align-items: center; gap: 8px; }
-  .qsum-head h4 { font-size: 14px; font-weight: 800; color: #1B4332; }
-  .qsum-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #1B4332; background: #fff; border: 1px solid #CFE5DF; border-radius: 999px; padding: 3px 9px; font-family: 'JetBrains Mono', 'Pretendard', monospace; white-space: nowrap; }
-  .qsum-badge i { width: 6px; height: 6px; border-radius: 50%; background: #DE7E2E; display: inline-block; }
-  .qsum-total { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
-  .qsum-total-lab { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-  .qsum-total-val { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-  .qsum-num { font-size: 30px; font-weight: 900; color: #1B4332; letter-spacing: -.02em; line-height: 1.15; font-family: 'JetBrains Mono', 'Pretendard', sans-serif; }
-  .qsum-old { font-size: 12.5px; font-weight: 600; color: #A8A29E; }
-  .qsum-rows { list-style: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #D5E5DF; display: grid; gap: 6px; }
-  .qsum-rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: 12.5px; line-height: 1.45; }
-  .qsum-rows li span { flex: none; color: var(--muted); font-weight: 600; }
-  .qsum-rows li b { font-weight: 700; color: var(--text); text-align: right; word-break: break-word; }
-  .qsum-rows li b.neg { color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; }
-  .qsum-rows li b.off { color: #A8A29E; font-weight: 600; }
-  .qsum-note { font-size: 11px; color: var(--muted); margin-top: 9px; line-height: 1.5; }
-  .qsum-evnote { font-size: 11.5px; font-weight: 700; color: #B45309; margin-top: 4px; line-height: 1.5; }
+  /* ── 실시간 견적 요약 · 체어클린 다크 카드 스타일 (2026-12-25) ── */
+  .qsum { margin-top: 4px; padding: 20px; color: #fff; border: 0; border-radius: 20px; background: radial-gradient(360px 220px at 100% 0%, rgba(222, 126, 46, .16), transparent 62%), linear-gradient(180deg, #123329 0%, #0D241E 100%); box-shadow: 0 24px 50px -26px rgba(13, 36, 30, .8); overflow: hidden; }
+  .qsum-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .qsum-head h4 { font-size: 17px; font-weight: 900; color: #fff; letter-spacing: -.02em; }
+  .qsum-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #FBBF77; background: rgba(245, 158, 66, .16); border: 1px solid rgba(245, 158, 66, .42); border-radius: 999px; padding: 5px 10px; font-family: 'JetBrains Mono', 'Pretendard', monospace; white-space: nowrap; }
+  .qsum-badge i { width: 6px; height: 6px; border-radius: 50%; background: #F59E42; box-shadow: 0 0 0 3px rgba(245, 158, 66, .2); display: inline-block; }
+  .qsum-total { margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); display: flex; flex-direction: column; gap: 2px; }
+  .qsum-total-lab { font-size: 12px; font-weight: 700; color: #94A3A0; }
+  .qsum-total-val { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; margin-top: 2px; }
+  .qsum-num { font-size: 38px; font-weight: 800; color: #F59E42; letter-spacing: -.03em; line-height: 1.15; font-family: 'Pretendard', 'JetBrains Mono', sans-serif; }
+  .qsum-unit { font-size: 15px; font-weight: 800; color: #fff; margin-left: 3px; }
+  .qsum-old { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .55); }
+  .qsum-rows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
+  .qsum-rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(255, 255, 255, .1); font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .65); }
+  .qsum-rows li span { flex: none; color: rgba(255, 255, 255, .65); font-weight: 600; }
+  .qsum-rows li b { font-weight: 800; color: #fff; text-align: right; word-break: break-word; }
+  .qsum-rows li b.neg { color: #F59E42; font-family: 'JetBrains Mono', 'Pretendard', monospace; }
+  .qsum-rows li b.off { color: rgba(255, 255, 255, .38); font-weight: 600; }
+  .qsum-evnote { font-size: 11.5px; font-weight: 700; color: #FBBF77; margin-top: 8px; line-height: 1.5; }
   .qsum-evnote[hidden] { display: none; }
-  .qsum-sms { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #D5E5DF; }
-  .qsum-sms-label { font-size: 11.5px; font-weight: 800; color: #1B4332; margin-bottom: 6px; }
-  .qsum-sms pre { margin: 0; padding: 10px 11px; background: #fff; border: 1px solid #D5EDE6; border-radius: 9px; font-family: 'JetBrains Mono', 'Pretendard', monospace; font-size: 11.5px; line-height: 1.6; color: #44403C; white-space: pre-wrap; word-break: break-word; max-height: 210px; overflow: auto; -webkit-user-select: text; user-select: text; }
-  .qactions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; margin-top: 8px; }
-  .qcopy, .qcall { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 12px 8px; border-radius: 11px; font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer; text-align: center; line-height: 1.25; word-break: keep-all; }
-  .qcopy { background: #fff; border: 1.5px solid #1B4332; color: #1B4332; }
-  .qcall { background: #FDF3E6; border: 1.5px solid #E9B981; color: #9A5B1A; text-decoration: none; }
-  .qcopy:active, .qcall:active { transform: scale(.985); }
+  .qsum-note { font-size: 11.5px; color: rgba(255, 255, 255, .6); margin-top: 10px; line-height: 1.55; }
+  .qsum-sms-label { margin: 16px 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: #F59E42; }
+  .qsum pre { margin: 0; padding: 12px 14px; background: rgba(0, 0, 0, .28); border: 1px dashed rgba(255, 255, 255, .22); border-radius: 12px; font-family: inherit; font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .92); white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; -webkit-user-select: text; user-select: text; }
+  .qsum-actions { display: grid; gap: 8px; margin-top: 14px; }
+  .qcard .qsum .btn.qsms, .qsum .qsms, .qsum .go[data-sms] { width: 100%; min-height: 52px; height: 52px; margin: 0; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 14px; background: #DE7E2E; color: #fff; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; word-break: keep-all; box-shadow: 0 12px 24px -14px rgba(222, 126, 46, .85); cursor: pointer; }
+  .qcard .qsum .btn.qsms:active, .qsum .qsms:active, .qsum .go[data-sms]:active { transform: translateY(1px); }
+  .qsum .qsms-hint, .qsum .sms-hint { margin: -2px 2px 2px; font-size: 11.5px; color: rgba(255, 255, 255, .6); text-align: center; line-height: 1.5; word-break: keep-all; }
+  .qsum .qsms-note, .qsum .sms-note { display: none; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.55; text-align: center; color: #FDE7C8; background: rgba(222, 126, 46, .18); border: 1px solid rgba(245, 158, 66, .45); }
+  .qsum .qsms-note.show, .qsum .sms-note.show { display: block; }
+  .qsum .qcopy, .qsum .qcall { width: 100%; height: 46px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0 12px; border-radius: 12px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; text-align: center; line-height: 1.25; word-break: keep-all; }
+  .qsum .qcopy { background: transparent; border: 1px solid rgba(255, 255, 255, .28); color: #fff; }
+  .qsum .qcall { background: #FFFFFF; border: 0; color: #0F2A22; text-decoration: none; }
+  .qsum .qcopy:active, .qsum .qcall:active { transform: translateY(1px); }
+  .qcard .qsum .btn.qlink-mail, .qsum .qlink-mail, .qsum .mail-only { display: block; width: 100%; margin: 2px 0 0; padding: 6px 8px; background: none; border: none; color: rgba(255, 255, 255, .65); font-family: inherit; font-size: 12px; font-weight: 600; text-align: center; text-decoration: underline; cursor: pointer; }
+  .qsum .qconsent, .qsum .consent { font-size: 11px; color: rgba(255, 255, 255, .38); text-align: center; margin-top: 4px; line-height: 1.5; }
   .qtoast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(12px); z-index: 95; max-width: calc(100vw - 28px); padding: 10px 16px; border-radius: 12px; background: #1B4332; color: #fff; font-size: 13px; font-weight: 800; text-align: center; box-shadow: 0 14px 30px rgba(13, 36, 32, .35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   .qtoast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   .ticket-body > .qsum, .ticket-body > .qphoto, .ticket-body > .field.qstep-field { margin-bottom: 13px; }
@@ -1259,10 +1277,10 @@
           <div class="qsub" data-sub-panel="move">
             <p class="qsub-label">이전 거리 <small>출발지 → 도착지 기준</small></p>
             <div class="chips" role="radiogroup" aria-label="이전 거리">
-              <label class="chip"><input type="radio" name="이전 거리" value="같은 공간"><span>같은 공간 8만</span></label>
-              <label class="chip"><input type="radio" name="이전 거리" value="5km 이내" checked><span>5km 이내 14만</span></label>
-              <label class="chip"><input type="radio" name="이전 거리" value="10km 미만"><span>10km 미만 16만</span></label>
-              <label class="chip"><input type="radio" name="이전 거리" value="15km 미만"><span>15km 미만 18만</span></label>
+              <label class="chip"><input type="radio" name="이전 거리" value="같은 공간"><span><b>같은 공간</b><em>8만</em></span></label>
+              <label class="chip"><input type="radio" name="이전 거리" value="5km 이내" checked><span><b>5km 이내</b><em>14만</em></span></label>
+              <label class="chip"><input type="radio" name="이전 거리" value="10km 미만"><span><b>10km 미만</b><em>16만</em></span></label>
+              <label class="chip"><input type="radio" name="이전 거리" value="15km 미만"><span><b>15km 미만</b><em>18만</em></span></label>
             </div>
             <p class="qsub-note">15km 이상 장거리는 거리와 현장 여건을 확인해 별도 안내드립니다.</p>
           </div>
@@ -1271,15 +1289,15 @@
             <div data-size-row>
               <p class="qsub-label">규격</p>
               <div class="chips" role="radiogroup" aria-label="규격">
-                <label class="chip"><input type="radio" name="규격" value="1인용(싱글)" data-size-opt="0" checked><span>1인용(싱글)</span></label>
-                <label class="chip"><input type="radio" name="규격" value="2인용(더블·퀸)" data-size-opt="1"><span>2인용(더블·퀸)</span></label>
-                <label class="chip"><input type="radio" name="규격" value="단품(매트리스·프레임)" data-size-opt="2"><span>단품(매트리스·프레임)</span></label>
+                <label class="chip"><input type="radio" name="규격" value="1인용(싱글)" data-size-opt="0" checked><span><b>1인용(싱글)</b></span></label>
+                <label class="chip"><input type="radio" name="규격" value="2인용(더블·퀸)" data-size-opt="1"><span><b>2인용(더블·퀸)</b></span></label>
+                <label class="chip"><input type="radio" name="규격" value="단품(매트리스·프레임)" data-size-opt="2"><span><b>단품(매트리스·프레임)</b></span></label>
               </div>
             </div>
             <p class="qsub-label" style="margin-top:10px;">방식</p>
             <div class="chips" role="radiogroup" aria-label="방식">
-              <label class="chip"><input type="radio" name="방식" value="1층 이동·수거" data-method-opt="0" checked><span>1층 이동·수거 (9만)</span></label>
-              <label class="chip"><input type="radio" name="방식" value="원스톱 폐기" data-method-opt="1"><span>원스톱 폐기 (12만)</span></label>
+              <label class="chip"><input type="radio" name="방식" value="1층 이동·수거" data-method-opt="0" checked><span><b>1층 이동·수거</b><em>9만</em></span></label>
+              <label class="chip"><input type="radio" name="방식" value="원스톱 폐기" data-method-opt="1"><span><b>원스톱 폐기</b><em>12만</em></span></label>
             </div>
             <p class="qsub-note" data-disposal-note></p>
           </div>
@@ -1359,10 +1377,10 @@
             <li><b>안마의자 · 침대 전체 사진</b> — 앞면과 옆면이 함께 보이게</li>
             <li><b>현관문 · 복도 · 엘리베이터 사진</b> — 문틀과 통로 폭 확인용</li>
           </ol>
-          <p class="qphoto-note">‘견적 보내기’를 누르면 문자 앱에 견적 내용이 자동으로 채워지고, 같은 내용이 메일로도 자동 접수됩니다. 그 상태에서 사진을 함께 첨부해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
+          <p class="qphoto-note">‘견적 접수하기’를 누르면 문자 앱에 견적 내용이 자동으로 채워지고, 같은 내용이 메일로도 자동 접수됩니다. 그 상태에서 사진을 함께 첨부해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
         </div>
 
-        <!-- STEP 4 · 실시간 견적 요약 -->
+        <!-- STEP 4 · 실시간 견적 요약 (체어클린 다크 카드 스타일) -->
         <div class="full qsum" data-quote-summary>
           <div class="qsum-head">
             <h4>실시간 견적 요약</h4>
@@ -1378,24 +1396,20 @@
           <ul class="qsum-rows" data-sum-rows></ul>
           <p class="qsum-evnote" data-sum-evnote hidden></p>
           <p class="qsum-note">※ 현장 여건(계단·거리·특수 대형 등) 확인 후 최종 확정됩니다.</p>
-          <div class="qsum-sms">
-            <p class="qsum-sms-label">문자 견적 메시지 미리보기</p>
-            <pre data-sms-preview aria-live="polite"></pre>
-          </div>
-          <input type="hidden" name="예상 금액" data-sum-hidden value="140,000원~">
-        </div>
-
-        <div class="full">
-          <button type="button" class="btn qsms" data-sms>📩 견적 보내기 (문자 + 메일 자동 접수)</button>
-          <div class="qactions">
+          <p class="qsum-sms-label">문자 견적 메시지 미리보기</p>
+          <pre data-sms-preview aria-live="polite"></pre>
+          <div class="qsum-actions">
+            <button type="button" class="btn qsms" data-sms>📩 견적 접수하기 (문자 + 메일 자동 접수)</button>
+            <p class="qsms-hint">누르면 견적 내용이 메일로 자동 접수되고 문자 앱이 함께 열립니다. 사진은 문자에 첨부해 주세요.</p>
+            <p class="qsms-note" data-sms-note></p>
             <button type="button" class="qcopy" data-copy-quote>📋 견적 내용 복사하기</button>
             <a class="qcall" href="tel:010-3204-5200">📞 전화 바로 상담</a>
+            <button type="submit" class="btn qlink-mail">문자 없이 메일로만 접수하기</button>
           </div>
-          <p class="qsms-hint">누르면 메일로 자동 접수되고, 문자 앱이 바로 열려요.<br>현장 사진도 문자에 함께 첨부해 주세요!</p>
-          <p class="qsms-note" data-sms-note></p>
-          <button type="submit" class="btn qlink-mail">문자 없이 메일로만 접수하기</button>
+          <input type="hidden" name="예상 금액" data-sum-hidden value="140,000원~">
           <p class="qconsent">입력하신 연락처는 견적·일정 안내 목적으로만 사용됩니다.</p>
         </div>
+
       </div>
 
       <div class="qresult" data-result>
@@ -1707,7 +1721,9 @@
         inp.disabled = (!isBedLike || !visible);
         if (visible) {
           inp.value = names[k];
-          if (span) span.textContent = names[k];
+          var bEl = lbl.querySelector('b');
+          if (bEl) bEl.textContent = names[k];
+          else if (span) span.textContent = names[k];
         }
       }
       if (isBedLike && names.length === 2) {
@@ -1725,7 +1741,11 @@
       var mi = methodInputs[m];
       var mspan = mi.parentNode.querySelector('span');
       mi.value = mNames[m];
-      if (mspan) mspan.textContent = mLabels[m];
+      if (mspan) {
+        var mPm = mLabels[m].match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+        if (mPm) mspan.innerHTML = esc(mPm[1]) + '<em>' + esc(mPm[2]) + '</em>';
+        else mspan.textContent = mLabels[m];
+      }
     }
     if (disposalNoteEl) {
       if (st.item === 'waste') disposalNoteEl.textContent = '1층 이동·수거 90,000원 / 원스톱 폐기 120,000원 (정찰가 · 계단 양중은 현장 확인 후 안내)';
@@ -1737,6 +1757,12 @@
     if (sofaNote) sofaNote.hidden = (st.item !== 'sofa');
   }
 
+  function serviceDetailText(st, c) {
+    if (st.item === 'move') return st.distance;
+    if (st.item === 'sofa') return '현장 진단 후 확정';
+    return c.sub;
+  }
+
   function render() {
     var st = getState();
     syncSubPanels(st);
@@ -1745,7 +1771,7 @@
     var totalStr = amountText(c.total, c.suffix);
     var baseStr = amountText(c.base, c.suffix);
 
-    if (totalEl) totalEl.textContent = totalStr;
+    if (totalEl) totalEl.innerHTML = esc(totalStr).replace(/(\d[\d,]*)원(~?)$/, '$1<span class="qsum-unit">원</span>$2');
     if (oldEl) {
       if (c.disc > 0) { oldEl.hidden = false; oldEl.textContent = '정가 ' + baseStr; }
       else oldEl.hidden = true;
@@ -1757,9 +1783,10 @@
     }
     if (rowsEl) {
       var rows = [];
-      rows.push(['서비스·규격', serviceRowText(st, c), '']);
-      rows.push(['지역/출발·도착', (st.from || '미입력') + ' → ' + (st.to || '미입력'), (st.from || st.to) ? '' : 'off']);
-      rows.push(['엘리베이터·층수', siteText(st), '']);
+      rows.push(['품목', st.service, '']);
+      rows.push(['서비스', serviceDetailText(st, c), '']);
+      rows.push(['지역', (st.from || '미입력') + ' → ' + (st.to || '미입력'), (st.from || st.to) ? '' : 'off']);
+      rows.push(['현장', siteText(st), '']);
       rows.push(['희망 일정', scheduleText(st), (st.date || st.time !== '아무 때나') ? '' : 'off']);
       rows.push(['할인', c.disc > 0 ? '-' + won(c.disc) + '원' : '미적용', c.disc > 0 ? 'neg' : 'off']);
       var html = '';
