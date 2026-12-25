@@ -27,8 +27,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hahmlet:wght@400..900&display=swap">
 
 <!--
-  오늘의 현장·마케팅 체크보드 — 웹(홈 화면) 버전 2026-12-25(금).
-  체크는 누른 기기의 localStorage(chk_20261225_<id>)에만 저장됩니다. 서버로 보내지 않습니다.
+  오늘의 현장·마케팅 체크보드 — 웹(홈 화면) 버전 2026-12-26(토).
+  체크는 누른 기기의 localStorage(chk_20261226_<id>)에만 저장됩니다. 서버로 보내지 않습니다.
   키에 날짜가 들어가므로 날짜가 바뀐 판에서는 전날 체크가 남지 않습니다.
   고객 전화번호·상세 주소는 이 버전에 넣지 않습니다.
 -->
@@ -204,6 +204,7 @@
   .se-ico{ flex:none; font-size:22px; line-height:1; }
   .sched-empty strong{ display:block; font-size:15px; font-weight:800; letter-spacing:-.4px; color:var(--ink); line-height:1.3; word-break:keep-all; }
   .sched-empty small{ display:block; margin-top:3px; font-size:12px; color:var(--ink2); line-height:1.4; letter-spacing:-.2px; word-break:keep-all; }
+  .s-note{ margin-top:10px; padding:9px 11px; border-radius:10px; background:var(--waitbg); color:var(--wait); font-size:12.5px; font-weight:700; letter-spacing:-.2px; line-height:1.4; word-break:keep-all; }
 
   /* film strip badge */
   .film{
@@ -248,6 +249,7 @@
   .tag.time{ background:var(--progbg); color:var(--prog); }
   .tag.wait{ background:var(--waitbg); color:var(--wait); }
   .tag.direct{ background:var(--todobg); color:var(--todo); font-size:12px; padding:6px 0 5px; }
+  .tag.check{ background:var(--okbg); color:var(--ok); }
   .t-body{ min-width:0; transition:opacity .18s; }
   .t{ font-size:14.5px; font-weight:500; line-height:1.42; letter-spacing:-.28px; color:var(--ink); word-break:keep-all; }
   .t b{ font-weight:800; }
@@ -258,6 +260,13 @@
     background:var(--progbg); color:var(--prog); font-size:11px; font-weight:700; letter-spacing:-.1px;
   }
   .auto i{ width:5px; height:5px; border-radius:50%; background:currentColor; flex:none; }
+  .go{
+    display:inline-block; margin-top:5px; padding:0 2px 0 1px;
+    font-size:12px; font-weight:800; letter-spacing:-.2px; color:var(--ink); text-decoration:none;
+    background:linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 96%, transparent 96%);
+  }
+  .go:active{ opacity:.6; }
+  .go + .go{ margin-left:10px; }
   .task.done .t-body{ opacity:.42; }
   .task.done .t{ text-decoration:line-through; text-decoration-color:var(--ink3); }
 
@@ -334,16 +343,21 @@
   <header class="mast">
     <div class="mast-top">
       <span class="kicker">Daily Field Board</span>
-      <span class="mast-date">2026. 12. 25 <b>금</b></span>
+      <span class="mast-date">2026. 12. 26 <b>토</b></span>
     </div>
     <h1>오늘의 현장 ·<br><span class="hl">마케팅 체크보드</span></h1>
     <div class="prog">
       <span class="prog-lab">오늘 체크</span>
-      <span class="prog-num"><b id="progDone">0</b><span class="tot"> / 3</span></span>
+      <span class="prog-num"><b id="progDone">0</b><span class="tot"> / 8</span></span>
       <span class="cells" aria-hidden="true">
         <i data-cell="0"></i>
         <i data-cell="1"></i>
         <i data-cell="2"></i>
+        <i data-cell="3"></i>
+        <i data-cell="4"></i>
+        <i data-cell="5"></i>
+        <i data-cell="6"></i>
+        <i data-cell="7"></i>
       </span>
     </div>
   </header>
@@ -355,16 +369,51 @@
       <header class="sec-head">
         <span class="sec-no" aria-hidden="true">01</span>
         <h2 id="h-sched"><span class="sec-emoji" aria-hidden="true">📅</span>오늘 현장 일정</h2>
-        <span class="sec-side">12/25 금</span>
+        <span class="sec-side">12/26 토</span>
       </header>
 
-      <div class="sched-empty">
-        <span class="se-ico" aria-hidden="true">🎄</span>
-        <div>
-          <strong>오늘은 잡힌 현장 일정이 없어요</strong>
-          <small>12월 25일(금) 크리스마스 휴일 · 내일 12/26(토) 연수동→부평→구월동 동선 점검</small>
+      <article class="sched" data-chk="s1">
+        <div class="s-time">10:00<small>임시</small></div>
+        <div class="s-body">
+          <div class="s-top">
+            <h3>연수동 세경아파트 안마의자 폐기</h3>
+            <span class="pay">7만</span>
+          </div>
+          <p class="s-meta">예약금 3만 입금 · 잔금 4만 · 오전(시각 임시)</p>
         </div>
-      </div>
+        <button type="button" class="cb" aria-label="연수동 세경아파트 안마의자 폐기 완료 체크" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+        </button>
+      </article>
+
+      <article class="sched" data-chk="s2">
+        <div class="s-time">11:00<small>~12:00</small></div>
+        <div class="s-body">
+          <div class="s-top">
+            <h3>부평 그랑힐스 65인치 KT 사운드바·셋톱·와이파이</h3>
+            <span class="pay">10만</span>
+          </div>
+          <p class="s-meta">가람테크 직거래 · 65인치 TV 주변기기 설치</p>
+        </div>
+        <button type="button" class="cb" aria-label="부평 그랑힐스 65인치 KT 사운드바·셋톱·와이파이 완료 체크" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+        </button>
+      </article>
+
+      <article class="sched" data-chk="s3">
+        <div class="s-time">12:00<small>~15:00</small></div>
+        <div class="s-body">
+          <div class="s-top">
+            <h3>마일리지 송년회</h3>
+          </div>
+          <p class="s-meta">구월동 대명반점 · 드레스코드 추리닝 · 중화요리 6코스</p>
+        </div>
+        <button type="button" class="cb" aria-label="마일리지 송년회 완료 체크" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+        </button>
+      </article>
+
+      <p class="s-note">🚗 이동 여유 체크 — 10:00 연수동 → 11:00 부평 → 12:00 구월동 · 1시간 간격이라 빡빡해요</p>
     </section>
 
     <!-- 02 · 오늘 마케팅 루틴 -->
@@ -372,39 +421,63 @@
       <header class="sec-head">
         <span class="sec-no" aria-hidden="true">02</span>
         <h2 id="h-routine"><span class="sec-emoji" aria-hidden="true">📢</span>오늘 마케팅 루틴</h2>
-        <span class="sec-side">3가지</span>
+        <span class="sec-side">5가지</span>
       </header>
 
       <ul class="tasks">
         <li class="task" data-chk="m1">
-          <span class="tag time">14:00</span>
+          <span class="tag time">13:00</span>
           <div class="t-body">
-            <p class="t">당근 비즈프로필 3곳 <b>지역 소식</b> 발행 확인</p>
-            <p class="sub">채실장 · 가람 · 엣지 · 금요일 부천·인접<br>단골 알림 OFF · <span class="auto"><i></i>마루 14:00 자동 실행</span></p>
+            <p class="t">당근 소식용 현장 <b>사진·영상</b> 확인</p>
+            <p class="sub">오늘 현장 2곳(연수동 폐기 · 부평 TV) · 새 사진 있으면 먼저<br>없으면 보유 시공 사진 재활용</p>
           </div>
-          <button type="button" class="cb" aria-label="당근 비즈프로필 3곳 지역 소식 발행 확인 완료 체크" aria-pressed="false">
+          <button type="button" class="cb" aria-label="당근 소식용 현장 사진·영상 확인 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
 
         <li class="task" data-chk="m2">
-          <span class="tag time">23:05</span>
+          <span class="tag time">14:00</span>
           <div class="t-body">
-            <p class="t">금요 밤 블로그 <b>2편</b> 자동 준비 확인</p>
-            <p class="sub">가람(<span class="en">tvcarrot</span>) · 엣지 각 1편 · PC 복붙 도우미<br><span class="auto"><i></i>마루 밤 자동 준비</span></p>
+            <p class="t">당근 비즈프로필 3곳 <b>소식</b> 발행</p>
+            <p class="sub">채실장 · 가람 · 엣지 · 인천 남부·동부 · 단골 알림 ON<br>엣지 침대·돌침대 폐기 포함 · <span class="auto"><i></i>마루 14:00 자동 실행</span></p>
           </div>
-          <button type="button" class="cb" aria-label="금요 밤 블로그 2편 자동 준비 확인 완료 체크" aria-pressed="false">
+          <button type="button" class="cb" aria-label="당근 비즈프로필 3곳 소식 발행 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
 
         <li class="task" data-chk="m3">
-          <span class="tag wait">대기</span>
+          <span class="tag direct">직접</span>
           <div class="t-body">
-            <p class="t">대기 <b>3건</b> 진행</p>
-            <p class="sub">네이버 파워링크 재로그인 · 관악 플레이스 재접수<br>스마트스토어 2종 등록</p>
+            <p class="t">금요 밤 블로그 <b>2편</b> 복붙 도우미 임시저장·발행</p>
+            <p class="sub">가람 검단 호반써밋 3차 · 엣지 침대·돌침대 폐기<br>PC 복붙 도우미로 직접</p>
           </div>
-          <button type="button" class="cb" aria-label="대기 3건 진행 완료 체크" aria-pressed="false">
+          <button type="button" class="cb" aria-label="금요 밤 블로그 2편 복붙 도우미 임시저장·발행 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m4">
+          <span class="tag direct">직접</span>
+          <div class="t-body">
+            <p class="t">네이버 파워링크 <b>3개 캠페인</b> 입찰가 조정</p>
+            <p class="sub">침대·돌침대 키워드 18개 추가 · PC 직접 작업</p>
+          </div>
+          <button type="button" class="cb" aria-label="네이버 파워링크 3개 캠페인 입찰가 조정 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m5">
+          <span class="tag check">확인</span>
+          <div class="t-body">
+            <p class="t">미답변·신규 고객 <b>문자·견적</b> 확인</p>
+            <p class="sub">폰 문자로 들어온 문의·견적 확인</p>
+            <a class="go" href="https://garam032.github.io/sms.html">문자판 <span aria-hidden="true">→</span></a>
+            <a class="go" href="https://garam032.github.io/hub.html">링크 허브 <span aria-hidden="true">→</span></a>
+          </div>
+          <button type="button" class="cb" aria-label="미답변·신규 고객 문자·견적 확인 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
@@ -432,9 +505,9 @@
           <li class="srow">
             <div class="sinfo">
               <span class="sname">파워링크 3개 캠페인</span>
-              <span class="ssub">가람테크 · 가람_CCTV_지역 · 엣지_안마의자_소파<br>12-18 로그인 풀림 · 일예산 소진 알림만 수신</span>
+              <span class="ssub">입찰가 조정 · 침대·돌침대 키워드 18개 추가 대기<br>원격 로그인 차단 → PC 직접 작업</span>
             </div>
-            <span class="pill tone-wait"><i></i><span class="pl">재로그인 대기</span></span>
+            <span class="pill tone-wait"><i></i><span class="pl">PC 직접 조정</span></span>
           </li>
         </ul>
       </div>
@@ -485,7 +558,7 @@
           <li class="srow">
             <div class="sinfo">
               <span class="sname">전문가모드</span>
-              <span class="ssub">30km · 4그룹 · 벽걸이TV 600원</span>
+              <span class="ssub">30km · 5그룹 · 입찰 800원 · 침대·돌침대 그룹 추가</span>
             </div>
             <span class="pill tone-done"><i></i><span class="pl">운영중</span></span>
           </li>
@@ -511,8 +584,8 @@
 
   <footer class="foot">
     <p class="foot-line">체크는 누른 기기에만 저장됩니다</p>
-    <p class="note">현황은 Pickle에서 마루가 갱신 · 2026. 12. 25(금)</p>
-    <p class="stale" id="stale" hidden>이 보드는 2026. 12. 25(금) 기준이에요. 마루에게 오늘 것으로 갱신을 요청해 주세요.</p>
+    <p class="note">현황은 Pickle에서 마루가 갱신 · 2026. 12. 26(토)</p>
+    <p class="stale" id="stale" hidden>이 보드는 2026. 12. 26(토) 기준이에요. 마루에게 오늘 것으로 갱신을 요청해 주세요.</p>
   </footer>
 </main>
 
@@ -520,8 +593,8 @@
 (function(){
   'use strict';
 
-  var DAY = '20261225';
-  var KEYS = ['m1','m2','m3'];
+  var DAY = '20261226';
+  var KEYS = ['s1','s2','s3','m1','m2','m3','m4','m5'];
 
   function lsGet(k){ try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v){ try { window.localStorage.setItem(k, v); } catch (e) {} }
