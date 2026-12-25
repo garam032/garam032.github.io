@@ -413,6 +413,65 @@
     .hd-desc { max-width: 470px; }
     .ticket-wrap { margin-top: 0; }
   }
+
+  /* ── 스텝형 견적 폼 · 실시간 견적 요약 (2026-12-25) ── */
+  .qstep-head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: #1B4332; margin-bottom: 9px; line-height: 1.35; }
+  .qstep-num { display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: #1B4332; color: #fff; font-size: 11.5px; font-weight: 800; flex: none; font-family: 'JetBrains Mono', monospace; }
+  .qstep-price { margin-left: auto; font-size: 12.5px; font-weight: 800; color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; white-space: nowrap; text-align: right; }
+  .qstep-price s { color: #A8A29E; font-weight: 600; margin-right: 4px; }
+  .qopt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .qopt { position: relative; display: block; cursor: pointer; }
+  .qopt input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .qopt-body { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #FBFAF7; transition: all .12s ease; }
+  .qopt-title { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.3; word-break: keep-all; }
+  .qopt-sub { font-size: 11px; font-weight: 700; color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; line-height: 1.35; word-break: keep-all; }
+  .qopt input:checked + .qopt-body { border-color: #1B4332; background: #EDF5F1; box-shadow: 0 0 0 2px rgba(27, 67, 50, .14); }
+  .qopt input:checked + .qopt-body .qopt-title { color: #1B4332; }
+  .qopt input:focus-visible + .qopt-body { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .qopt:active .qopt-body { transform: scale(.985); }
+  .qopt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .qsub { margin-top: 8px; padding: 11px 12px; border: 1px dashed #CFE5DF; border-radius: 12px; background: #F6FBF9; }
+  .qsub[hidden] { display: none; }
+  .qsub-label { font-size: 12px; font-weight: 800; color: #1B4332; margin-bottom: 6px; }
+  .qsub-label small { font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .qsub-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .qsub-note[hidden] { display: none; }
+  .qsub .chips + .qsub-label { margin-top: 10px; }
+  .qphoto { padding: 11px 12px; border-radius: 12px; background: #FDF6EC; border: 1px solid #F2DDBF; }
+  .qphoto-title { font-size: 12.5px; font-weight: 800; color: #9A5B1A; margin-bottom: 5px; }
+  .qphoto ol { margin: 0 0 0 16px; font-size: 11.5px; color: var(--muted); line-height: 1.65; }
+  .qphoto b { color: #1B4332; }
+  .qphoto-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
+  .qsum { margin-top: 4px; padding: 16px 14px 14px; border: 1.5px solid #CFE5DF; border-radius: 16px; background: linear-gradient(180deg, #F3FAF7 0%, #FAF6EC 100%); }
+  .qsum-head { display: flex; align-items: center; gap: 8px; }
+  .qsum-head h4 { font-size: 14px; font-weight: 800; color: #1B4332; }
+  .qsum-badge { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #1B4332; background: #fff; border: 1px solid #CFE5DF; border-radius: 999px; padding: 3px 9px; font-family: 'JetBrains Mono', 'Pretendard', monospace; white-space: nowrap; }
+  .qsum-badge i { width: 6px; height: 6px; border-radius: 50%; background: #DE7E2E; display: inline-block; }
+  .qsum-total { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .qsum-total-lab { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .qsum-total-val { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .qsum-num { font-size: 30px; font-weight: 900; color: #1B4332; letter-spacing: -.02em; line-height: 1.15; font-family: 'JetBrains Mono', 'Pretendard', sans-serif; }
+  .qsum-old { font-size: 12.5px; font-weight: 600; color: #A8A29E; }
+  .qsum-rows { list-style: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #D5E5DF; display: grid; gap: 6px; }
+  .qsum-rows li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: 12.5px; line-height: 1.45; }
+  .qsum-rows li span { flex: none; color: var(--muted); font-weight: 600; }
+  .qsum-rows li b { font-weight: 700; color: var(--text); text-align: right; word-break: break-word; }
+  .qsum-rows li b.neg { color: #DE7E2E; font-family: 'JetBrains Mono', 'Pretendard', monospace; }
+  .qsum-rows li b.off { color: #A8A29E; font-weight: 600; }
+  .qsum-note { font-size: 11px; color: var(--muted); margin-top: 9px; line-height: 1.5; }
+  .qsum-evnote { font-size: 11.5px; font-weight: 700; color: #B45309; margin-top: 4px; line-height: 1.5; }
+  .qsum-evnote[hidden] { display: none; }
+  .qsum-sms { margin-top: 12px; padding-top: 10px; border-top: 1px dashed #D5E5DF; }
+  .qsum-sms-label { font-size: 11.5px; font-weight: 800; color: #1B4332; margin-bottom: 6px; }
+  .qsum-sms pre { margin: 0; padding: 10px 11px; background: #fff; border: 1px solid #D5EDE6; border-radius: 9px; font-family: 'JetBrains Mono', 'Pretendard', monospace; font-size: 11.5px; line-height: 1.6; color: #44403C; white-space: pre-wrap; word-break: break-word; max-height: 210px; overflow: auto; -webkit-user-select: text; user-select: text; }
+  .qactions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; margin-top: 8px; }
+  .qcopy, .qcall { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 12px 8px; border-radius: 11px; font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer; text-align: center; line-height: 1.25; word-break: keep-all; }
+  .qcopy { background: #fff; border: 1.5px solid #1B4332; color: #1B4332; }
+  .qcall { background: #FDF3E6; border: 1.5px solid #E9B981; color: #9A5B1A; text-decoration: none; }
+  .qcopy:active, .qcall:active { transform: scale(.985); }
+  .qtoast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(12px); z-index: 95; max-width: calc(100vw - 28px); padding: 10px 16px; border-radius: 12px; background: #1B4332; color: #fff; font-size: 13px; font-weight: 800; text-align: center; box-shadow: 0 14px 30px rgba(13, 36, 32, .35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  .qtoast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .ticket-body > .qsum, .ticket-body > .qphoto, .ticket-body > .field.qstep-field { margin-bottom: 13px; }
 </style>
 </head>
 <body>
@@ -464,21 +523,67 @@
         </div>
         <div class="perf" aria-hidden="true"><span></span></div>
 
-        <div class="ticket-body">
-          <p class="quick-note">① 서비스 &nbsp;② 출발지·도착지 &nbsp;③ 연락처 — 세 개만 있으면 접수 끝입니다.</p>
+                <div class="ticket-body">
+          <p class="quick-note">① 품목 &nbsp;② 방식 &nbsp;③ 지역·연락처 — 고르는 즉시 예상 금액이 나옵니다.</p>
 
+          <!-- STEP 1 · 품목 선택 -->
           <div class="field">
-            <span class="lbl">서비스 <span class="req">*</span></span>
-            <div class="chips" role="radiogroup" aria-label="서비스">
-              <label class="chip"><input type="radio" name="서비스" value="안마의자 이전설치" checked><span>안마의자 이전설치</span></label>
-              <label class="chip"><input type="radio" name="서비스" value="안마의자 폐기·수거 (1층 이동 9만원)" data-waste="1"><span>폐기·수거 (1층 이동 9만)</span></label>
-              <label class="chip"><input type="radio" name="서비스" value="안마의자 폐기 원스톱 (12만원)" data-waste="1"><span>폐기 원스톱 (12만)</span></label>
-              <label class="chip"><input type="radio" name="서비스" value="일반 침대 폐기·수거" data-waste="1"><span>일반 침대 폐기·수거</span></label>
-              <label class="chip"><input type="radio" name="서비스" value="돌·흙침대 폐기·수거" data-waste="1"><span>돌·흙침대 폐기·수거</span></label>
-              <label class="chip"><input type="radio" name="서비스" value="소파 출장 수리"><span>소파 출장 수리</span></label>
+            <div class="qstep-head"><span class="qstep-num">1</span>품목 선택 <span class="req">*</span></div>
+            <div class="qopt-grid" role="radiogroup" aria-label="품목">
+              <label class="qopt"><input type="radio" name="서비스" value="안마의자 이전설치" checked><span class="qopt-body"><span class="qopt-title">안마의자 이전설치</span><span class="qopt-sub">140,000원~</span></span></label>
+              <label class="qopt"><input type="radio" name="서비스" value="안마의자 폐기·수거"><span class="qopt-body"><span class="qopt-title">안마의자 폐기·수거</span><span class="qopt-sub">1층 90,000 · 원스톱 120,000</span></span></label>
+              <label class="qopt"><input type="radio" name="서비스" value="일반 침대 폐기·수거"><span class="qopt-body"><span class="qopt-title">일반 침대 폐기·수거</span><span class="qopt-sub">1인용 80,000~ · 단품 50,000~</span></span></label>
+              <label class="qopt"><input type="radio" name="서비스" value="돌·흙침대 폐기·수거"><span class="qopt-body"><span class="qopt-title">돌·흙침대 폐기·수거</span><span class="qopt-sub">1인용 100,000~ · 2인용 130,000~</span></span></label>
+              <label class="qopt"><input type="radio" name="서비스" value="소파 출장 수리"><span class="qopt-body"><span class="qopt-title">소파 출장 수리</span><span class="qopt-sub">150,000원~</span></span></label>
             </div>
           </div>
 
+          <!-- STEP 2 · 서비스 · 방식 선택 -->
+          <div class="field">
+            <div class="qstep-head"><span class="qstep-num">2</span>서비스 · 방식 선택 <span class="qstep-price" data-step-price></span></div>
+
+            <div class="qsub" data-sub-panel="move">
+              <p class="qsub-label">이전 거리 <small>출발지 → 도착지 기준</small></p>
+              <div class="chips" role="radiogroup" aria-label="이전 거리">
+                <label class="chip"><input type="radio" name="이전 거리" value="같은 공간"><span>같은 공간 8만</span></label>
+                <label class="chip"><input type="radio" name="이전 거리" value="5km 이내" checked><span>5km 이내 14만</span></label>
+                <label class="chip"><input type="radio" name="이전 거리" value="10km 미만"><span>10km 미만 16만</span></label>
+                <label class="chip"><input type="radio" name="이전 거리" value="15km 미만"><span>15km 미만 18만</span></label>
+              </div>
+              <p class="qsub-note">15km 이상 장거리는 거리와 현장 여건을 확인해 별도 안내드립니다.</p>
+            </div>
+
+            <div class="qsub" data-sub-panel="disposal" hidden>
+              <div data-size-row>
+                <p class="qsub-label">규격</p>
+                <div class="chips" role="radiogroup" aria-label="규격">
+                  <label class="chip"><input type="radio" name="규격" value="1인용(싱글)" data-size-opt="0" checked><span>1인용(싱글)</span></label>
+                  <label class="chip"><input type="radio" name="규격" value="2인용(더블·퀸)" data-size-opt="1"><span>2인용(더블·퀸)</span></label>
+                  <label class="chip"><input type="radio" name="규격" value="단품(매트리스·프레임)" data-size-opt="2"><span>단품(매트리스·프레임)</span></label>
+                </div>
+              </div>
+              <p class="qsub-label" style="margin-top:10px;">방식</p>
+              <div class="chips" role="radiogroup" aria-label="방식">
+                <label class="chip"><input type="radio" name="방식" value="1층 이동·수거" data-method-opt="0" checked><span>1층 이동·수거 (9만)</span></label>
+                <label class="chip"><input type="radio" name="방식" value="원스톱 폐기" data-method-opt="1"><span>원스톱 폐기 (12만)</span></label>
+              </div>
+              <p class="qsub-note" data-disposal-note></p>
+            </div>
+            <p class="qsub-note" data-sofa-note hidden>소파 출장 수리는 현장 진단 후 최종 확정됩니다. (기본 150,000원~)</p>
+          </div>
+
+          <div class="field">
+            <span class="lbl">할인 적용 (해당되면 체크)</span>
+            <div class="checks" data-discount-checks>
+              <label class="check"><input type="checkbox" name="할인" value="후기+일정 조율 1만원 할인"><span>후기 + 일정 조율 <em>1만원 할인 (-10,000원)</em></span></label>
+            </div>
+            <p class="hint">※ 후기 작성 + 일정 조율이 가능하시면 전 품목 10,000원이 할인됩니다.</p>
+          </div>
+
+          <!-- STEP 3 · 지역 / 현장 여건 -->
+          <div class="field">
+            <div class="qstep-head"><span class="qstep-num">3</span>지역 · 현장 여건</div>
+          </div>
           <div class="row2">
             <div class="field">
               <label for="qFrom">출발지 (동까지) <span class="req">*</span></label>
@@ -502,9 +607,14 @@
               </select>
             </div>
             <div class="field">
-              <label for="qEtc">특이사항</label>
-              <input id="qEtc" name="특이사항" type="text" placeholder="예: 좁은 문, 3층 계단">
+              <label for="qFloor">층수</label>
+              <input id="qFloor" name="층수" type="text" placeholder="예: 3층 / 1층">
             </div>
+          </div>
+
+          <div class="field">
+            <label for="qEtc">특이사항</label>
+            <input id="qEtc" name="특이사항" type="text" placeholder="예: 좁은 문, 3층 계단">
           </div>
 
           <div class="field">
@@ -536,19 +646,57 @@
             <p class="err">연락처를 정확히 입력해 주세요. (숫자 9~11자리)</p>
           </div>
 
-          <div class="field" data-discount-field>
-            <span class="lbl">할인 적용 (해당되면 체크)</span>
-            <div class="checks" data-discount-checks>
-              <label class="check"><input type="checkbox" name="할인" value="후기+일정 조율 1만원 할인"><span>후기 + 일정 조율 <em>1만원 할인</em></span></label>
-            </div>
-            <p class="hint" data-waste-note style="display:none;">※ 안마의자·침대 폐기·수거는 정찰가로 추가 할인 대상에서 제외됩니다.</p>
+          <div class="field">
+            <label for="qMemo">요청사항</label>
+            <textarea id="qMemo" name="요청사항" placeholder="예: 현관 앞까지 옮겨 주세요 / 오늘 오후 가능할까요?"></textarea>
           </div>
 
-          <button type="button" class="go" data-sms>📩 견적 보내기 (문자 + 메일 자동 접수)</button>
-          <p class="sms-hint">누르면 메일로 자동 접수되고, 문자 앱이 바로 열려요.<br>현장 사진도 문자에 함께 첨부해 주세요!</p>
-          <p class="sms-note" data-sms-note></p>
-          <button class="mail-only" type="submit">문자 없이 메일로만 접수하기</button>
-          <p class="consent">입력하신 연락처는 견적·일정 안내 목적으로만 사용됩니다.<br>확인 후 30분 안에 연락드립니다.</p>
+          <!-- 사진 첨부 안내 -->
+          <div class="field">
+            <div class="qphoto">
+              <p class="qphoto-title">📷 사진 첨부 안내</p>
+              <ol>
+                <li><b>안마의자 · 침대 전체 사진</b> — 앞면과 옆면이 함께 보이게</li>
+                <li><b>현관문 · 복도 · 엘리베이터 사진</b> — 문틀과 통로 폭 확인용</li>
+              </ol>
+              <p class="qphoto-note">‘견적 보내기’를 누르면 문자 앱에 견적 내용이 자동으로 채워지고, 같은 내용이 메일로도 자동 접수됩니다. 그 상태에서 사진을 함께 첨부해 보내 주시면 가장 정확한 확정 견적을 드립니다.</p>
+            </div>
+          </div>
+
+          <!-- STEP 4 · 실시간 견적 요약 -->
+          <div class="qsum" data-quote-summary>
+            <div class="qsum-head">
+              <h4>실시간 견적 요약</h4>
+              <span class="qsum-badge"><i></i><span data-sum-badge>예상 140,000원~</span></span>
+            </div>
+            <div class="qsum-total">
+              <span class="qsum-total-lab">예상 결제 금액</span>
+              <div class="qsum-total-val">
+                <strong class="qsum-num" data-sum-total>140,000원~</strong>
+                <s class="qsum-old" data-sum-old hidden>정가 140,000원~</s>
+              </div>
+            </div>
+            <ul class="qsum-rows" data-sum-rows></ul>
+            <p class="qsum-evnote" data-sum-evnote hidden></p>
+            <p class="qsum-note">※ 현장 여건(계단·거리·특수 대형 등) 확인 후 최종 확정됩니다.</p>
+            <div class="qsum-sms">
+              <p class="qsum-sms-label">문자 견적 메시지 미리보기</p>
+              <pre data-sms-preview aria-live="polite"></pre>
+            </div>
+            <input type="hidden" name="예상 금액" data-sum-hidden value="140,000원~">
+          </div>
+
+          <div class="field">
+            <button type="button" class="go" data-sms>📩 견적 보내기 (문자 + 메일 자동 접수)</button>
+            <div class="qactions">
+              <button type="button" class="qcopy" data-copy-quote>📋 견적 내용 복사하기</button>
+              <a class="qcall" href="tel:010-3204-5200">📞 전화 바로 상담</a>
+            </div>
+            <p class="sms-hint">누르면 메일로 자동 접수되고, 문자 앱이 바로 열려요.<br>현장 사진도 문자에 함께 첨부해 주세요!</p>
+            <p class="sms-note" data-sms-note></p>
+            <button class="mail-only" type="submit">문자 없이 메일로만 접수하기</button>
+            <p class="consent">입력하신 연락처는 견적·일정 안내 목적으로만 사용됩니다.<br>확인 후 30분 안에 연락드립니다.</p>
+          </div>
 
           <div class="result" data-result>
             <h4 data-result-title>접수 내용 미리보기</h4>
@@ -561,6 +709,7 @@
             <p class="copy-hint" data-copy-hint hidden>복사 버튼이 안 되면 위 내용을 길게 눌러 선택한 뒤 복사해 주세요.</p>
           </div>
         </div>
+      
       </form>
     </section>
 
@@ -581,6 +730,351 @@
 </div>
 
 <script>
+/* ── 엣지 견적 폼 · 실시간 견적 요약 · 문자 견적 미리보기 · 복사 ── */
+(function () {
+  var form = document.getElementById('quoteForm');
+  if (!form) return;
+
+  var ITEM_OF = {
+    '안마의자 이전설치': 'move',
+    '안마의자 폐기·수거': 'waste',
+    '일반 침대 폐기·수거': 'bed',
+    '돌·흙침대 폐기·수거': 'stone',
+    '소파 출장 수리': 'sofa'
+  };
+  var DIST_PRICE = { '같은 공간': 80000, '5km 이내': 140000, '10km 미만': 160000, '15km 미만': 180000 };
+  var WASTE_PRICE = [90000, 120000];
+  var BED_PRICE = [
+    [[80000, 80000], [120000, 120000]],
+    [[100000, 100000], [150000, 150000]],
+    [[50000, 50000], [80000, 90000]]
+  ];
+  var STONE_PRICE = [
+    [[100000, 100000], [150000, 150000]],
+    [[130000, 130000], [190000, 190000]]
+  ];
+  var BED_SIZE_OPTS = ['1인용(싱글)', '2인용(더블·퀸)', '단품(매트리스·프레임)'];
+  var STONE_SIZE_OPTS = ['1인용', '2인용'];
+  var WASTE_METHODS = ['1층 이동·수거', '원스톱 폐기'];
+  var WASTE_METHOD_LABELS = ['1층 이동·수거 (9만)', '원스톱 폐기 (12만)'];
+  var DISPOSAL_METHODS = ['1층 자체폐기', '원스톱 폐기'];
+  var DISCOUNT_WON = 10000;
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function won(n) { return Number(n).toLocaleString('ko-KR'); }
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function fld(name) { return form.querySelector('[name="' + name + '"]'); }
+  function checkedVal(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+  function valOf(name) {
+    var el = fld(name);
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function getState() {
+    var svcEl = form.querySelector('input[name="서비스"]:checked');
+    var service = svcEl ? svcEl.value : '안마의자 이전설치';
+    var item = ITEM_OF[service] || 'move';
+    var sizeIdx = 0;
+    var sizeChecked = form.querySelector('input[data-size-opt]:checked');
+    if (sizeChecked) sizeIdx = parseInt(sizeChecked.getAttribute('data-size-opt'), 10) || 0;
+    if (item === 'stone' && sizeIdx > 1) sizeIdx = 0;
+    var methodIdx = 0;
+    var methodChecked = form.querySelector('[data-method-opt]:checked');
+    if (methodChecked) methodIdx = parseInt(methodChecked.getAttribute('data-method-opt'), 10) || 0;
+    var discEl = fld('할인');
+    return {
+      service: service,
+      item: item,
+      distance: checkedVal('이전 거리') || '5km 이내',
+      sizeIdx: sizeIdx,
+      methodIdx: methodIdx,
+      discount: !!(discEl && discEl.checked),
+      from: valOf('출발지'),
+      to: valOf('도착지 / 작업 지역'),
+      elev: valOf('엘리베이터') || '미확인',
+      floor: valOf('층수'),
+      etc: valOf('특이사항'),
+      model: valOf('모델명 / 증상'),
+      date: valOf('희망 날짜'),
+      time: valOf('희망 시간대') || '아무 때나',
+      tel: valOf('연락처'),
+      memo: valOf('요청사항')
+    };
+  }
+
+  function calc(st) {
+    var base = [0, 0], suffix = '', sub = '', evExtra = '', sizeName = '';
+    if (st.item === 'move') {
+      var p = DIST_PRICE[st.distance] || 140000;
+      base = [p, p]; suffix = '~'; sub = '이전 거리: ' + st.distance;
+    } else if (st.item === 'waste') {
+      var w = WASTE_PRICE[st.methodIdx] || WASTE_PRICE[0];
+      base = [w, w]; sub = WASTE_METHODS[st.methodIdx] || WASTE_METHODS[0];
+    } else if (st.item === 'bed') {
+      base = BED_PRICE[st.sizeIdx][st.methodIdx];
+      sizeName = BED_SIZE_OPTS[st.sizeIdx];
+      sub = sizeName + ' · ' + DISPOSAL_METHODS[st.methodIdx];
+      evExtra = '+2~3만 원';
+    } else if (st.item === 'stone') {
+      base = STONE_PRICE[st.sizeIdx][st.methodIdx];
+      sizeName = STONE_SIZE_OPTS[st.sizeIdx];
+      sub = sizeName + ' · ' + DISPOSAL_METHODS[st.methodIdx];
+      evExtra = st.sizeIdx === 0 ? '+3~5만 원' : '+3~6만 원';
+    } else {
+      base = [150000, 150000]; suffix = '~'; sub = '현장 진단 후 확정';
+    }
+    var disc = st.discount ? DISCOUNT_WON : 0;
+    var total = [Math.max(0, base[0] - disc), Math.max(0, base[1] - disc)];
+    return { base: base, total: total, suffix: suffix, disc: disc, sub: sub, evExtra: evExtra, sizeName: sizeName };
+  }
+
+  function amountText(a, suffix) {
+    if (a[0] !== a[1]) return won(a[0]) + '~' + won(a[1]) + '원';
+    return won(a[0]) + '원' + (suffix || '');
+  }
+
+  function serviceRowText(st, c) {
+    if (st.item === 'move') return '안마의자 이전설치 · ' + st.distance;
+    if (st.item === 'waste') return '안마의자 폐기·수거 · ' + c.sub;
+    if (st.item === 'bed') return '일반 침대 · ' + c.sub;
+    if (st.item === 'stone') return '돌·흙침대 · ' + c.sub;
+    return '소파 출장 수리';
+  }
+
+  function dateText(v) {
+    if (!v) return '';
+    var p = String(v).split('-');
+    if (p.length !== 3) return v;
+    var d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+    return p[0] + '-' + p[1] + '-' + p[2] + '(' + WEEKDAYS[d.getUTCDay()] + ')';
+  }
+
+  function scheduleText(st) {
+    var dt = dateText(st.date);
+    var tm = (st.time === '아무 때나') ? '' : st.time;
+    if (dt && tm) return dt + ' ' + tm;
+    if (dt) return dt + ' · 아무 때나';
+    if (tm) return '날짜 미정 · ' + tm;
+    return '일정 협의';
+  }
+
+  function siteText(st) {
+    var s = '엘리베이터 ' + (st.elev || '미확인');
+    s += ' · ' + (st.floor || '층수 미입력');
+    if (st.etc) s += ' · ' + st.etc;
+    return s;
+  }
+
+  function evNote(st, c) {
+    if (st.elev.indexOf('없음') !== 0) return '';
+    if (st.item === 'bed') return '※ 엘리베이터 없음(계단 양중): 일반 침대 ' + c.evExtra + ' 별도';
+    if (st.item === 'stone') return '※ 엘리베이터 없음(계단 양중): 돌·흙침대 ' + c.evExtra + ' 별도';
+    return '※ 엘리베이터 없음(계단 양중)은 현장 조건 확인 후 별도 안내됩니다.';
+  }
+
+  function priceLine(st, c) {
+    var line = amountText(c.total, c.suffix);
+    if (c.disc > 0) {
+      line += ' (정가 ' + amountText(c.base, c.suffix) + ' · 후기+일정 조율 할인 -' + won(c.disc) + '원)';
+    } else if (st.item === 'move') {
+      line += ' (' + st.distance + ' 기준 · 거리별 별도)';
+    } else if (st.item === 'sofa') {
+      line += ' (현장 진단 후 확정)';
+    }
+    if (st.elev.indexOf('없음') === 0 && c.evExtra) line += ' · 계단 양중 ' + c.evExtra + ' 별도';
+    return line;
+  }
+
+  function buildBody(st, c) {
+    var lines = [];
+    lines.push('[엣지(EDGE)] 견적 문의드립니다.');
+    lines.push('■ 서비스 : ' + st.service);
+    lines.push('■ 규격·방식 : ' + c.sub);
+    lines.push('■ 예상 금액 : ' + priceLine(st, c));
+    lines.push('■ 지역 : ' + (st.from || '미입력') + ' → ' + (st.to || '미입력'));
+    lines.push('■ 현장 : ' + siteText(st));
+    lines.push('■ 희망 일정 : ' + scheduleText(st));
+    lines.push('■ 연락처 : ' + (st.tel || '미입력'));
+    var req = [];
+    if (st.model) req.push('모델·증상 ' + st.model);
+    if (st.memo) req.push(st.memo);
+    lines.push('■ 요청사항 : ' + (req.length ? req.join(' / ') : '없음'));
+    return lines.join('\n');
+  }
+
+  var totalEl = form.querySelector('[data-sum-total]');
+  var oldEl = form.querySelector('[data-sum-old]');
+  var badgeEl = form.querySelector('[data-sum-badge]');
+  var rowsEl = form.querySelector('[data-sum-rows]');
+  var evEl = form.querySelector('[data-sum-evnote]');
+  var previewEl = form.querySelector('[data-sms-preview]');
+  var hiddenAmt = form.querySelector('[data-sum-hidden]');
+  var stepPriceEl = form.querySelector('[data-step-price]');
+  var disposalNoteEl = form.querySelector('[data-disposal-note]');
+
+  function syncSubPanels(st) {
+    var isMove = st.item === 'move';
+    var isDisposal = (st.item === 'waste' || st.item === 'bed' || st.item === 'stone');
+    var isBedLike = (st.item === 'bed' || st.item === 'stone');
+    var panels = form.querySelectorAll('[data-sub-panel]');
+    for (var i = 0; i < panels.length; i++) {
+      var panel = panels[i];
+      var key = panel.getAttribute('data-sub-panel');
+      var show = (key === 'move') ? isMove : isDisposal;
+      panel.hidden = !show;
+      var inputs = panel.querySelectorAll('input');
+      for (var j = 0; j < inputs.length; j++) inputs[j].disabled = !show;
+    }
+    var sizeRow = form.querySelector('[data-size-row]');
+    if (sizeRow) {
+      sizeRow.hidden = !isBedLike;
+      var names = st.item === 'stone' ? STONE_SIZE_OPTS : (st.item === 'bed' ? BED_SIZE_OPTS : []);
+      var sizeInputs = form.querySelectorAll('input[data-size-opt]');
+      for (var k = 0; k < sizeInputs.length; k++) {
+        var inp = sizeInputs[k];
+        var lbl = inp.parentNode;
+        var span = lbl.querySelector('span');
+        var visible = k < names.length;
+        lbl.hidden = !visible;
+        inp.disabled = (!isBedLike || !visible);
+        if (visible) {
+          inp.value = names[k];
+          if (span) span.textContent = names[k];
+        }
+      }
+      if (isBedLike && names.length === 2) {
+        var cur = form.querySelector('input[data-size-opt]:checked');
+        if (!cur || cur.getAttribute('data-size-opt') === '2') {
+          var first = form.querySelector('input[data-size-opt="0"]');
+          if (first) first.checked = true;
+        }
+      }
+    }
+    var mNames = st.item === 'waste' ? WASTE_METHODS : DISPOSAL_METHODS;
+    var mLabels = st.item === 'waste' ? WASTE_METHOD_LABELS : DISPOSAL_METHODS;
+    var methodInputs = form.querySelectorAll('[data-method-opt]');
+    for (var m = 0; m < methodInputs.length; m++) {
+      var mi = methodInputs[m];
+      var mspan = mi.parentNode.querySelector('span');
+      mi.value = mNames[m];
+      if (mspan) mspan.textContent = mLabels[m];
+    }
+    if (disposalNoteEl) {
+      if (st.item === 'waste') disposalNoteEl.textContent = '1층 이동·수거 90,000원 / 원스톱 폐기 120,000원 (정찰가 · 계단 양중은 현장 확인 후 안내)';
+      else if (st.item === 'bed') disposalNoteEl.textContent = '1인용 80,000 / 120,000원 · 2인용 100,000 / 150,000원 · 단품 50,000 / 80,000~90,000원 (앞: 1층 자체폐기, 뒤: 원스톱)';
+      else if (st.item === 'stone') disposalNoteEl.textContent = '1인용 100,000 / 150,000원 · 2인용 130,000 / 190,000원 (앞: 1층 자체폐기, 뒤: 원스톱 · 2인 1조)';
+      else disposalNoteEl.textContent = '';
+    }
+    var sofaNote = form.querySelector('[data-sofa-note]');
+    if (sofaNote) sofaNote.hidden = (st.item !== 'sofa');
+  }
+
+  function render() {
+    var st = getState();
+    syncSubPanels(st);
+    st = getState();
+    var c = calc(st);
+    var totalStr = amountText(c.total, c.suffix);
+    var baseStr = amountText(c.base, c.suffix);
+
+    if (totalEl) totalEl.textContent = totalStr;
+    if (oldEl) {
+      if (c.disc > 0) { oldEl.hidden = false; oldEl.textContent = '정가 ' + baseStr; }
+      else oldEl.hidden = true;
+    }
+    if (badgeEl) badgeEl.textContent = '예상 ' + totalStr;
+    if (stepPriceEl) {
+      if (c.disc > 0) stepPriceEl.innerHTML = '<s>' + esc(baseStr) + '</s>할인 ' + esc(totalStr);
+      else stepPriceEl.textContent = totalStr;
+    }
+    if (rowsEl) {
+      var rows = [];
+      rows.push(['서비스·규격', serviceRowText(st, c), '']);
+      rows.push(['지역/출발·도착', (st.from || '미입력') + ' → ' + (st.to || '미입력'), (st.from || st.to) ? '' : 'off']);
+      rows.push(['엘리베이터·층수', siteText(st), '']);
+      rows.push(['희망 일정', scheduleText(st), (st.date || st.time !== '아무 때나') ? '' : 'off']);
+      rows.push(['할인', c.disc > 0 ? '-' + won(c.disc) + '원' : '미적용', c.disc > 0 ? 'neg' : 'off']);
+      var html = '';
+      for (var r = 0; r < rows.length; r++) {
+        html += '<li><span>' + esc(rows[r][0]) + '</span><b class="' + rows[r][2] + '">' + esc(rows[r][1]) + '</b></li>';
+      }
+      rowsEl.innerHTML = html;
+    }
+    var ev = evNote(st, c);
+    if (evEl) { evEl.hidden = !ev; evEl.textContent = ev; }
+    var body = buildBody(st, c);
+    if (previewEl) previewEl.textContent = body;
+    if (hiddenAmt) hiddenAmt.value = totalStr;
+    window.__edgeSmsBody = body;
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.querySelector('[data-qtoast]');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
+
+  var copyBtn = form.querySelector('[data-copy-quote]');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var st = getState();
+      var text = buildBody(st, calc(st));
+      copyText(text).then(function (ok) {
+        toast(ok ? '✅ 복사됨' : '복사가 안 되면 미리보기를 길게 눌러 복사해 주세요');
+      });
+    });
+  }
+
+  window.EdgeQuote = {
+    buildBody: function () {
+      var st = getState();
+      return buildBody(st, calc(st));
+    }
+  };
+
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('reset', function () { setTimeout(render, 0); });
+  render();
+})();
+</script>
+
+<script>
 (function () {
   var form = document.querySelector('form[data-quote]');
   if (!form) return;
@@ -594,24 +1088,6 @@
   var submitBtn = form.querySelector('button[type="submit"]');
   var submitLabel = submitBtn ? submitBtn.textContent : '접수하기';
   var lastText = '';
-
-  var discField = form.querySelector('[data-discount-field]');
-  if (discField) {
-    var discChecks = discField.querySelector('[data-discount-checks]');
-    var wasteNote = discField.querySelector('[data-waste-note]');
-    var svcRadios = form.querySelectorAll('input[name="서비스"]');
-    var syncWaste = function () {
-      var sel = form.querySelector('input[name="서비스"]:checked');
-      var waste = !!(sel && sel.getAttribute('data-waste') === '1');
-      if (discChecks) discChecks.style.display = waste ? 'none' : '';
-      if (wasteNote) wasteNote.style.display = waste ? 'block' : 'none';
-      if (waste) {
-        form.querySelectorAll('input[name="할인"]').forEach(function (cb) { cb.checked = false; });
-      }
-    };
-    svcRadios.forEach(function (r) { r.addEventListener('change', syncWaste); });
-    syncWaste();
-  }
 
   var noEl = document.getElementById('ticketNo');
   if (noEl) {
@@ -680,6 +1156,7 @@
   }
 
   function textOf(list) {
+    if (window.EdgeQuote && window.EdgeQuote.buildBody) return window.EdgeQuote.buildBody();
     var brand = form.getAttribute('data-brand') || '엣지(EDGE)';
     var lines = ['[' + brand + '] 간편 견적 접수', '접수 시각: ' + stamp(), ''];
     list.forEach(function (r) { lines.push('· ' + r[0] + ': ' + r[1]); });
@@ -694,6 +1171,7 @@
     };
     list.forEach(function (r) { o[r[0]] = r[1]; });
     o['접수 시각'] = stamp();
+    if (window.EdgeQuote && window.EdgeQuote.buildBody) o['견적 요약'] = window.EdgeQuote.buildBody();
     return o;
   }
 
@@ -874,6 +1352,7 @@
       var el = els[i];
       var name = el.name || '';
       if (!name || name.charAt(0) === '_') continue;
+      if (el.disabled) continue;
       if (el.closest('[hidden]')) continue;
       if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) continue;
       if (el.type === 'file') continue;
@@ -887,6 +1366,7 @@
   }
 
   function buildText(list) {
+    if (window.EdgeQuote && window.EdgeQuote.buildBody) return window.EdgeQuote.buildBody();
     var lines = ['[' + BRAND + '] 견적 문의드립니다.'];
     if (list.length) {
       lines.push('');
@@ -905,6 +1385,7 @@
     };
     for (var i = 0; i < list.length; i++) o[list[i][0]] = list[i][1];
     o['접수 시각'] = stamp();
+    if (window.EdgeQuote && window.EdgeQuote.buildBody) o['견적 요약'] = window.EdgeQuote.buildBody();
     return o;
   }
 
@@ -1095,5 +1576,7 @@
   });
 })();
 </script>
+
+<div class="qtoast" data-qtoast role="status" aria-live="polite"></div>
 </body>
 </html>
