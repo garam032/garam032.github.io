@@ -27,8 +27,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Hahmlet:wght@400..900&display=swap">
 
 <!--
-  오늘의 현장·마케팅 체크보드 — 웹(홈 화면) 버전 2026-12-30(수).
-  체크는 누른 기기의 localStorage(chk_20261230_<id>)에만 저장됩니다. 서버로 보내지 않습니다.
+  오늘의 현장·마케팅 체크보드 — 웹(홈 화면) 버전 2026-12-31(목).
+  체크는 누른 기기의 localStorage(chk_20261231_<id>)에만 저장됩니다. 서버로 보내지 않습니다.
   키에 날짜가 들어가므로 날짜가 바뀐 판에서는 전날 체크가 남지 않습니다.
   고객 전화번호·상세 주소는 이 버전에 넣지 않습니다.
 -->
@@ -343,12 +343,12 @@
   <header class="mast">
     <div class="mast-top">
       <span class="kicker">Daily Field Board</span>
-      <span class="mast-date">2026. 12. 30 <b>수</b></span>
+      <span class="mast-date">2026. 12. 31 <b>목</b></span>
     </div>
     <h1>오늘의 현장 ·<br><span class="hl">마케팅 체크보드</span></h1>
     <div class="prog">
       <span class="prog-lab">오늘 체크</span>
-      <span class="prog-num"><b id="progDone">0</b><span class="tot"> / 7</span></span>
+      <span class="prog-num"><b id="progDone">0</b><span class="tot"> / 8</span></span>
       <span class="cells" aria-hidden="true">
         <i data-cell="0"></i>
         <i data-cell="1"></i>
@@ -357,6 +357,7 @@
         <i data-cell="4"></i>
         <i data-cell="5"></i>
         <i data-cell="6"></i>
+        <i data-cell="7"></i>
       </span>
     </div>
   </header>
@@ -368,19 +369,19 @@
       <header class="sec-head">
         <span class="sec-no" aria-hidden="true">01</span>
         <h2 id="h-sched"><span class="sec-emoji" aria-hidden="true">📅</span>오늘 현장 일정</h2>
-        <span class="sec-side">12/30 수</span>
+        <span class="sec-side">12/31 목</span>
       </header>
 
       <article class="sched" data-chk="s1">
-        <div class="s-time">09:30<small>~10:30</small></div>
+        <div class="s-time">11:00<small>~12:00</small></div>
         <div class="s-body">
           <div class="s-top">
-            <h3>향동~연희동 16</h3>
-            <span class="pay">16만</span>
+            <h3>부천 상동 한아름마을 65인치 타공 벽걸이TV</h3>
+            <span class="pay">12만</span>
           </div>
-          <p class="s-meta">캐링 안마의자 이전설치 하청 · 고양 향동 → 서울 연희동<br>이전비용 구매자 수령 · 픽업지 주차등록 차번호 전달 체크</p>
+          <p class="s-meta">가람테크 직거래 · 일반 석고벽 · 선정리<br>예약금 3만 완료 · 잔금 9만</p>
         </div>
-        <button type="button" class="cb" aria-label="향동~연희동 16 완료 체크" aria-pressed="false">
+        <button type="button" class="cb" aria-label="부천 상동 한아름마을 65인치 타공 벽걸이TV 완료 체크" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
         </button>
       </article>
@@ -389,17 +390,31 @@
         <div class="s-time">13:00<small>~14:00</small></div>
         <div class="s-body">
           <div class="s-top">
-            <h3>안산 상록구 퀸 침대 폐기 (심돌이)</h3>
-            <span class="pay">19만</span>
+            <h3>양주 옥정동 유림노르웨이숲 65인치 무타공</h3>
+            <span class="pay">24~25만</span>
           </div>
-          <p class="s-meta">2층 계단 원스톱 · 코웨이 매트리스+프레임<br>계단 사진 확인 · 남동구 사무실 앞 ‘여기로’ 신고 예정</p>
+          <p class="s-meta">가람테크 직거래 · 아트월/대리석 · 브라켓+셋톱/공유기 숨김+선정리<br>후문 진입 → 지하2층 입구 · 당일 이사 · 정찰 26만 → 일정 맞춤 24~25만</p>
         </div>
-        <button type="button" class="cb" aria-label="안산 상록구 퀸 침대 폐기 (심돌이) 완료 체크" aria-pressed="false">
+        <button type="button" class="cb" aria-label="양주 옥정동 유림노르웨이숲 65인치 무타공 완료 체크" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
         </button>
       </article>
 
-      <p class="s-note">🚗 이동 체크 — 10:30 연희동 종료 → 13:00 안산 상록구 이동 · 점심 포함 여유 있게 / 계단 사진 아직 없으면 현장에서 확인</p>
+      <article class="sched" data-chk="s3">
+        <div class="s-time">14:30<small>~15:30</small></div>
+        <div class="s-body">
+          <div class="s-top">
+            <h3>양주 회천트루엘시그니처 55인치 무타공 하단</h3>
+            <span class="pay">23만</span>
+          </div>
+          <p class="s-meta">가람테크 직거래 · 무타공 하단 설치<br>고객 최종 확인 답장 대기 · 13:00 옥정 종료 후 이동</p>
+        </div>
+        <button type="button" class="cb" aria-label="양주 회천트루엘시그니처 55인치 무타공 하단 완료 체크" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+        </button>
+      </article>
+
+      <p class="s-note">🚗 이동 체크 — 12:00 부천 상동 종료 → 13:00 양주 옥정동 이동 · 점심 포함 여유 있게 / 14:00 옥정 종료 → 14:30 양주 회천 이동</p>
     </section>
 
     <!-- 02 · 오늘 마케팅 루틴 -->
@@ -412,34 +427,34 @@
 
       <ul class="tasks">
         <li class="task" data-chk="m1">
+          <span class="tag time">13:00</span>
+          <div class="t-body">
+            <p class="t">당근 소식용 <b>새 사진·영상</b> 확인</p>
+            <p class="sub">13:00 · 새 사진·영상 있으면 먼저 쓰고 없으면 보유 시공 사진 재활용<br>소식 발행은 14:00 · 보낸 사진은 오늘 소식에 반영</p>
+          </div>
+          <button type="button" class="cb" aria-label="당근 소식용 새 사진·영상 확인 완료 체크" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
+          </button>
+        </li>
+
+        <li class="task" data-chk="m2">
           <span class="tag time">14:00</span>
           <div class="t-body">
             <p class="t">당근 비즈프로필 3곳 <b>소식</b> 발행</p>
-            <p class="sub">채실장 · 가람 · 엣지 · 인천 남부·동부<br>단골 알림 ON · 1만 원 쿠폰 · <span class="auto"><i></i>마루 14:00 자동 실행</span></p>
+            <p class="sub">채실장 · 가람 · 엣지 · 인천 북부·서부 (부평·삼산동·계양·청라·검단·서구)<br>단골 알림 OFF · <span class="auto"><i></i>마루 14:00 자동 실행</span></p>
           </div>
           <button type="button" class="cb" aria-label="당근 비즈프로필 3곳 소식 발행 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
 
-        <li class="task" data-chk="m2">
+        <li class="task" data-chk="m3">
           <span class="tag time">13:00</span>
           <div class="t-body">
             <p class="t">당근 <b>대차·안마의자 나눔</b> 알림 확인</p>
-            <p class="sub">13:00 · 19:00 두 차례 확인 · 대차(구르마) 2만 원 이하 · 안마의자 무료나눔 새 글<br>당근 소식용 사진 요청 확인 · 새 사진 없으면 보유 현장 사진 재활용</p>
+            <p class="sub">13:00 · 19:00 두 차례 확인 · 대차(구르마) 2만 원 이하 · 안마의자 무료나눔 새 글<br>어제 추가한 8개 링크 제외 · 새 글만 확인</p>
           </div>
           <button type="button" class="cb" aria-label="당근 대차·안마의자 나눔 알림 확인 완료 체크" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
-          </button>
-        </li>
-
-        <li class="task" data-chk="m3">
-          <span class="tag check">확인</span>
-          <div class="t-body">
-            <p class="t">당근 화요 점검 <b>회신 3건</b></p>
-            <p class="sub">엣지 후기 산책러버 답글 · 미응답 견적 3157886 회신<br>가람 벽걸이TV 점검 회신</p>
-          </div>
-          <button type="button" class="cb" aria-label="당근 화요 점검 회신 3건 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
@@ -447,10 +462,10 @@
         <li class="task" data-chk="m4">
           <span class="tag direct">직접</span>
           <div class="t-body">
-            <p class="t">블로그 <b>복붙 도우미</b> 발행 (월요 밤 2편 · 임시저장 3편)</p>
-            <p class="sub">월요 밤 HTML 2편 — 가람 상가·정비소 CCTV 가이드 · 엣지 계단·사다리차·구청 폐기물 비교<br>임시저장 3편 — 가람 CCTV 4TB 하드 교체 가이드 · 엣지 안마의자 폐기 전문 · 송도 팬텀2 이전설치</p>
+            <p class="t">블로그 <b>복붙 도우미</b> 2편 PC 발행 확인</p>
+            <p class="sub">어젯밤 2편 — 가람 검단아테라자이 입주공구 · 엣지 바디프랜드 셀레네 이전·폐기<br>야간 로그인 차단으로 임시저장 미완 · PC에서 열어 임시저장·발행</p>
           </div>
-          <button type="button" class="cb" aria-label="블로그 복붙 도우미 발행 (월요 밤 2편 · 임시저장 3편) 완료 체크" aria-pressed="false">
+          <button type="button" class="cb" aria-label="블로그 복붙 도우미 2편 PC 발행 확인 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
@@ -458,10 +473,10 @@
         <li class="task" data-chk="m5">
           <span class="tag check">확인</span>
           <div class="t-body">
-            <p class="t">네이버페이 <b>고객확인제도</b> 재이행 확인</p>
-            <p class="sub">네이버페이 > 설정 > 고객확인제도 관리에서 직접 등록·확인<br>30일 내 미완료 시 결제·송금·충전 제한 가능</p>
+            <p class="t">당근 화요 점검 <b>회신 대기</b></p>
+            <p class="sub">가람 벽걸이TV 이상신호 · 산책러버 후기 답글 · 미응답 견적 3157886<br>회신 오면 바로 처리</p>
           </div>
-          <button type="button" class="cb" aria-label="네이버페이 고객확인제도 재이행 확인 완료 체크" aria-pressed="false">
+          <button type="button" class="cb" aria-label="당근 화요 점검 회신 대기 완료 체크" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.3L19 7"/></svg>
           </button>
         </li>
@@ -508,8 +523,8 @@
           </li>
           <li class="srow">
             <div class="sinfo">
-              <span class="sname">금요 밤 블로그 2편</span>
-              <span class="ssub">복붙 도우미 전달 완료 · 가람 인천검단 호반써밋 3차 · 엣지 침대·돌침대 폐기</span>
+              <span class="sname">블로그 복붙 도우미</span>
+              <span class="ssub">어젯밤 2편 — 가람 검단아테라자이 · 엣지 셀레네 (전달 완료 · PC 발행 대기)<br>금요 밤 2편 — 가람 인천검단 호반써밋 3차 · 엣지 침대·돌침대 폐기</span>
             </div>
             <span class="pill tone-wait"><i></i><span class="pl">발행 대기</span></span>
           </li>
@@ -562,7 +577,7 @@
           <li class="srow">
             <div class="sinfo">
               <span class="sname">전문가모드</span>
-              <span class="ssub">30km · 5그룹 · 입찰 800원 · ‘엣지 침대 돌침대 폐기’ 그룹(21개) 추가<br>어제 소식 3곳 발행 완료 (경기 부천·인접 → 오늘 인천 남부·동부)</span>
+              <span class="ssub">30km · 5그룹 · 입찰 800원 · ‘엣지 침대 돌침대 폐기’ 그룹(21개) 추가<br>어제 소식 3곳 발행 완료 (인천 남부·동부 → 오늘 인천 북부·서부 · 단골 알림 OFF)</span>
             </div>
             <span class="pill tone-done"><i></i><span class="pl">운영중</span></span>
           </li>
@@ -588,8 +603,8 @@
 
   <footer class="foot">
     <p class="foot-line">체크는 누른 기기에만 저장됩니다</p>
-    <p class="note">현황은 Pickle에서 마루가 갱신 · 2026. 12. 30(수)</p>
-    <p class="stale" id="stale" hidden>이 보드는 2026. 12. 30(수) 기준이에요. 마루에게 오늘 것으로 갱신을 요청해 주세요.</p>
+    <p class="note">현황은 Pickle에서 마루가 갱신 · 2026. 12. 31(목)</p>
+    <p class="stale" id="stale" hidden>이 보드는 2026. 12. 31(목) 기준이에요. 마루에게 오늘 것으로 갱신을 요청해 주세요.</p>
   </footer>
 </main>
 
@@ -597,8 +612,8 @@
 (function(){
   'use strict';
 
-  var DAY = '20261230';
-  var KEYS = ['s1','s2','m1','m2','m3','m4','m5'];
+  var DAY = '20261231';
+  var KEYS = ['s1','s2','s3','m1','m2','m3','m4','m5'];
 
   function lsGet(k){ try { return window.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v){ try { window.localStorage.setItem(k, v); } catch (e) {} }
