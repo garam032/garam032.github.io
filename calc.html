@@ -358,7 +358,7 @@
       ],
       extra:{ quoteLabel:'추가금', quick:[10000, 20000, 50000], hint:'콘센트 증설·특수벽 등' },
       discounts:[
-        { v:'thanks', l:'시공 감사', a:10000 },
+        { v:'review', l:'사진 후기', a:10000 },
         { v:'sched',  l:'일정 맞춤', a:10000 }
       ],
       quote:function(s, c){
@@ -382,23 +382,23 @@
     {
       id:'move', tab:'TV이전', ico:'🚚', brand:'garam',
       groups:[
-        { key:'size', role:'base', label:'TV 크기 (기본 세대 내)', kind:'radio',
+        { key:'size', role:'base', label:'TV 크기', kind:'radio',
           hint:'90인치 이상은 전화 문의', options:function(){
           return [
-            { v:'m65', l:'65인치 이하', p:150000 },
-            { v:'m70', l:'70인치',     p:170000 },
-            { v:'m85', l:'80~85인치',  p:220000 }
+            { v:'m65', l:'65인치 이하', p:170000 },
+            { v:'m70', l:'70인치대',   p:190000 },
+            { v:'m80', l:'80인치대',   p:240000 }
           ];
         }},
-        { key:'dist', role:'add', label:'이동 거리', kind:'radio', options:function(){
+        { key:'dist', role:'add', label:'이동 거리 (편도)', kind:'radio',
+          hint:'5km 초과 시 5km마다 +2만 · 30km 초과 별도 문의', options:function(){
           return [
-            { v:'d0',  l:'세대 내',   p:0 },
-            { v:'d5',  l:'5km 이내',  p:20000 },
-            { v:'d10', l:'5~10km',   p:40000 },
-            { v:'d15', l:'10~15km',  p:60000 },
-            { v:'d20', l:'15~20km',  p:80000 },
-            { v:'d25', l:'20~25km',  p:100000 },
-            { v:'d30', l:'25~30km',  p:120000 }
+            { v:'d5',  l:'5km 이내',  p:0 },
+            { v:'d10', l:'5~10km',   p:20000 },
+            { v:'d15', l:'10~15km',  p:40000 },
+            { v:'d20', l:'15~20km',  p:60000 },
+            { v:'d25', l:'20~25km',  p:80000 },
+            { v:'d30', l:'25~30km',  p:100000 }
           ];
         }},
         { key:'re', role:'add', label:'재설치 방식', kind:'radio', options:function(){
@@ -416,8 +416,8 @@
       ],
       extra:{ quoteLabel:'추가금', quick:[10000, 20000, 50000], hint:'사다리차·특수벽 등' },
       discounts:[
-        { v:'thanks', l:'시공 감사',     a:10000 },
-        { v:'sched',  l:'업체 일정 맞춤', a:10000 }
+        { v:'review', l:'사진 후기', a:10000 },
+        { v:'sched',  l:'일정 맞춤', a:10000 }
       ],
       quote:function(s, c){
         var br = BR[this.brand];
@@ -425,7 +425,7 @@
         var d  = findOpt(this, s, 'dist', s.dist) || { l:'', p:0 };
         var re = findOpt(this, s, 're', s.re)     || { l:'', p:0 };
         var L = ['[' + br.name + '] TV 이전설치 견적'];
-        L.push('· ' + sz.l + ' 기본(세대 내) - ' + WON(sz.p) + '원');
+        L.push('· ' + sz.l + ' 기본 - ' + WON(sz.p) + '원');
         if (d.p)  L.push('· 이동 거리 ' + d.l + ' +' + WON(d.p) + '원');
         if (re.p) L.push('· ' + re.l + ' +' + WON(re.p) + '원');
         if (s.add.indexOf('settop') >= 0) L.push('· 셋톱·공유기 숨김 +20,000원');
@@ -483,12 +483,8 @@
       ],
       extra:{ quoteLabel:'계단 양중 등', quick:[20000, 40000, 50000], hint:'계단 양중·엘리베이터 없음' },
       discounts:[
-        { v:'review', l:'후기 할인', a:10000 },
-        { v:'sched',  l:'일정 맞춤', a:10000 }
+        { v:'review', l:'후기+일정 조율 할인', a:10000 }
       ],
-      discountable:function(s){
-        return s.svc !== 'dispose' && s.svc !== 'dispose_all';
-      },
       quote:function(s, c){
         var br = BR[this.brand];
         var svc = findOpt(this, s, 'svc', s.svc) || { l:'', p:0 };
@@ -521,13 +517,18 @@
         }}
       ],
       extra:{ quoteLabel:'좌석 수·난이도', quick:[30000, 50000, -10000], hint:'좌석 수·난이도 추가' },
-      discounts:[],
+      discounts:[
+        { v:'review', l:'후기+일정 조율 할인', a:10000 }
+      ],
       quote:function(s, c){
         var br = BR[this.brand];
         var it = findOpt(this, s, 'item', s.item) || { l:'', p:0 };
         var L = ['[' + br.name + '] 소파 수리 견적'];
         L.push('· ' + it.l + ' - ' + WON(it.p) + '원');
         if (c.extra) L.push('· ' + this.extra.quoteLabel + ' ' + signed(c.extra) + '원');
+        this.discounts.forEach(function(d){
+          if (s.disc.indexOf(d.v) >= 0) L.push('· ' + d.l + ' -' + WON(d.a) + '원');
+        });
         L.push('합계 ' + WON(c.total) + '원');
         if (c.extra) L.push('※ 추가금은 현장 상황 기준입니다.');
         L.push(br.name + ' ' + br.phone);

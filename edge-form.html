@@ -507,10 +507,10 @@
     <h1>모델명만 알려주세요.<br>요금은 거리로 바로 나옵니다.</h1>
     <p class="hd-desc">출발지·도착지 동과 연락처만 남겨주시면, 거리 기준 요금으로 바로 회신드립니다.</p>
     <div class="fares">
-      <div class="fare"><small>같은 공간</small><b>8만</b></div>
+      <div class="fare"><small>댁내</small><b>10만</b></div>
       <div class="fare"><small>5km 이내</small><b>14만</b></div>
-      <div class="fare"><small>10km 미만</small><b>16만</b></div>
-      <div class="fare"><small>15km 미만</small><b>18만</b></div>
+      <div class="fare"><small>5~15km</small><b>16만</b></div>
+      <div class="fare"><small>광역</small><b>19만</b></div>
     </div>
     <p class="fx">※ 엘리베이터 없는 계단 양중은 현장 조건 확인 후 사전 안내드립니다.</p>
   </header>
@@ -563,12 +563,12 @@
             <div class="qsub" data-sub-panel="move">
               <p class="qsub-label">이전 거리 <small>출발지 → 도착지 기준</small></p>
               <div class="chips" role="radiogroup" aria-label="이전 거리">
-                <label class="chip"><input type="radio" name="이전 거리" value="같은 공간"><span><b>같은 공간</b><em>8만</em></span></label>
+                <label class="chip"><input type="radio" name="이전 거리" value="댁내"><span><b>댁내</b><em>10만</em></span></label>
                 <label class="chip"><input type="radio" name="이전 거리" value="5km 이내" checked><span><b>5km 이내</b><em>14만</em></span></label>
-                <label class="chip"><input type="radio" name="이전 거리" value="10km 미만"><span><b>10km 미만</b><em>16만</em></span></label>
-                <label class="chip"><input type="radio" name="이전 거리" value="15km 미만"><span><b>15km 미만</b><em>18만</em></span></label>
+                <label class="chip"><input type="radio" name="이전 거리" value="5~15km"><span><b>5~15km</b><em>16만</em></span></label>
+                <label class="chip"><input type="radio" name="이전 거리" value="광역"><span><b>광역</b><em>19만</em></span></label>
               </div>
-              <p class="qsub-note">15km 이상 장거리는 거리와 현장 여건을 확인해 별도 안내드립니다.</p>
+              <p class="qsub-note">댁내는 방↔거실 이동, 광역은 15km 이상 장거리 기준입니다. 거리와 현장 여건은 상담 시 확인합니다.</p>
             </div>
 
             <div class="qsub" data-sub-panel="disposal" hidden>
@@ -756,7 +756,7 @@
     '돌·흙침대 폐기·수거': 'stone',
     '소파 출장 수리': 'sofa'
   };
-  var DIST_PRICE = { '같은 공간': 80000, '5km 이내': 140000, '10km 미만': 160000, '15km 미만': 180000 };
+  var DIST_PRICE = { '댁내': 100000, '5km 이내': 140000, '5~15km': 160000, '광역': 190000 };
   var WASTE_PRICE = [90000, 120000];
   var BED_PRICE = [
     [[80000, 80000], [120000, 120000]],
